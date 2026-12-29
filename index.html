@@ -14,10 +14,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" integrity="sha512-wuWo/cLB9W5BsZeyTYLuiTwr+FDlvjQC7C6atr+To7Jk92XHWI7WsImJZiruw7C9bnc8Zg7N0ncQI2Q/B4PQYw==" crossorigin="anonymous"></script>
 <style>
   :root {
-    --bg: #F8F4EC; --bg-warm: #F6F1E7; --card: #FFFDF8; --ink: #241D15; --ink-soft: #8A7C62;
+    --bg: #F8F4EC; --bg-warm: #F6F1E7; --card: #FFFDF8; --ink: #241D15; --ink-soft: #6F6146;
     --gold: #B58A3C; --gold-soft: #E8D3A2; --gold-line: #ECE2CE; --line: #E7DDC9;
     --accent: #C2410C; --danger: #E11D48; --ok: #3B6D11;
     --shadow: 0 1px 3px rgba(40,30,15,0.06);
@@ -29,10 +29,12 @@
 
   .btn { border: none; border-radius: 10px; font-weight: 600; font-size: 13.5px; padding: 10px 18px; transition: all .15s; }
   .btn:active { transform: scale(.97); }
-  .btn-gold { background: var(--gold); color: #fff; } .btn-gold:hover { background: #A67B2E; }
-  .btn-outline { background: transparent; color: var(--gold); border: 1.5px solid var(--gold-soft); } .btn-outline:hover { background: var(--bg-warm); border-color: var(--gold); }
+  .btn-gold { background: #8A6420; color: #fff; } .btn-gold:hover { background: #75541A; }
+  .btn-outline { background: transparent; color: #7A5718; border: 1.5px solid var(--gold-soft); } .btn-outline:hover { background: var(--bg-warm); border-color: var(--gold); }
   .btn-danger { background: transparent; color: var(--danger); border: 1.5px solid #F5C4C4; } .btn-danger:hover { background: #FDECEC; }
   .btn-ok { background: var(--ok); color: #fff; }
+  .btn-primary { background: var(--gold); color: #fff; } .btn-primary:hover { background: #A67B2E; }
+  .btn-primary:disabled { background: var(--line); color: var(--ink-soft); cursor: default; }
   .btn-sm { padding: 7px 13px; font-size: 12.5px; border-radius: 8px; }
   .btn-ghost { background: transparent; color: var(--ink-soft); border: none; } .btn-ghost:hover { color: var(--ink); }
   .full { width: 100%; }
@@ -60,6 +62,13 @@
   .topbar .right { display: flex; align-items: center; gap: 10px; }
   .role-chip { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; background: var(--gold-soft); color: #6E521C; }
   .role-chip.admin { background: #241D15; color: var(--gold-soft); }
+  .role-chip.corrector { background: #E4EEF7; color: #2C5578; }
+  /* Korrektor: goşmak/pozmak/surat/neşir düwmeleri gizlenýär (serwer hem ret edýär). */
+  .only-corr { display: none !important; }
+  body.role-corrector .only-corr { display: block !important; }
+  body.role-corrector .no-corr { display: none !important; }
+  body.role-corrector .seg button.no-corr, body.role-corrector .mk-bar .no-corr { display: none !important; }
+  .corr-note { background: #E4EEF7; color: #2C5578; border-radius: 11px; padding: 10px 14px; font-size: 12.5px; line-height: 1.5; margin-bottom: 14px; }
   .whoami { font-size: 13px; color: var(--ink-soft); }
 
   .tabbar { display: flex; gap: 2px; padding: 0 12px; background: var(--card); border-bottom: 1px solid var(--gold-line); position: sticky; top: 55px; z-index: 19; overflow-x: auto; }
@@ -117,6 +126,7 @@
   .poem-item { background: var(--card); border: 1px solid var(--gold-line); border-radius: 13px; padding: 14px 16px; margin-bottom: 9px; cursor: pointer; transition: all .13s; box-shadow: var(--shadow); }
   .poem-item:hover { border-color: var(--gold-soft); transform: translateY(-1px); }
   .poem-item .pt { font-family: 'Playfair Display'; font-size: 17px; font-weight: 600; margin-bottom: 5px; }
+  #poemTitle.auto::placeholder, .bp-title-in::placeholder { color: var(--ink); opacity: .82; }
   .poem-item .pe { color: var(--ink-soft); font-size: 12.5px; line-height: 1.55; white-space: pre-line; max-height: 3em; overflow: hidden; }
   .poem-sec { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--gold); margin-bottom: 4px; }
   .chk-row { display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12.5px; color:var(--ink-soft); }
@@ -142,6 +152,45 @@
   .sess-card .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
   .sess-card .un { font-weight: 600; font-size: 14px; }
   .sess-card .st { font-size: 12px; color: var(--ink-soft); }
+  /* ---- Jikme-jik deňeşdirme ---- */
+  .fix-row.clickable { cursor: pointer; transition: background .13s; }
+  .fix-row.clickable:hover { background: var(--bg-warm); }
+  .fix-see { font-size: 11.5px; font-weight: 600; color: var(--gold); white-space: nowrap; flex-shrink: 0; align-self: center; }
+  .diff-field { margin-bottom: 16px; }
+  .diff-field .dfl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--gold); margin-bottom: 7px; }
+  .diff-box { background: var(--card); border: 1px solid var(--gold-line); border-radius: 11px; padding: 12px 14px; font-family: 'Playfair Display', serif; font-size: 14.5px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; }
+  .diff-line { display: block; padding: 1px 5px; border-radius: 5px; margin: 0 -5px; }
+  .diff-line.del { background: #FDECEC; }
+  .diff-line.ins { background: #EDF6E3; }
+  .diff-line .mrk { font-family: 'Poppins'; font-size: 11px; font-weight: 700; color: var(--ink-soft); margin-right: 6px; user-select: none; }
+  del.dw { background: #F8CFCF; color: #8A2222; text-decoration: line-through; border-radius: 4px; padding: 0 2px; }
+  ins.dw { background: #CCE8AE; color: #35540F; text-decoration: none; border-radius: 4px; padding: 0 2px; }
+  .diff-same { color: var(--ink-soft); }
+  .diff-line.diff-gap { color: var(--gold); text-align: center; letter-spacing: .3em; font-family: 'Poppins'; font-size: 12px; margin: 4px -5px; }
+  .diff-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--ink-soft); margin-bottom: 12px; }
+  .fix-row .status-pill { align-self: center; flex-shrink: 0; }
+  .fix-count-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 8px 4px 8px; }
+  .fix-count-bar .res-count { margin: 0; }
+  .diff-legend { font-size: 12px; color: var(--ink-soft); display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .diff-legend b { font-weight: 600; }
+  .diff-none { color: var(--ink-soft); font-size: 13px; padding: 8px 2px; }
+  .diff-sum { font-size: 12.5px; color: var(--ink-soft); margin-bottom: 14px; }
+  .diff-help { background: #FFF8E8; border: 1px solid var(--gold-line); border-radius: 11px; padding: 13px 15px; font-size: 12.5px; line-height: 1.6; color: #6E521C; }
+  .diff-help code { background: #F3E7CE; padding: 1px 5px; border-radius: 4px; font-size: 11.5px; }
+  .fix-row { display: flex; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--gold-line); align-items: flex-start; }
+  .fix-row:last-child { border-bottom: none; }
+  .fix-row.fresh { background: #FCF8EE; }
+  .fix-who { width: 104px; flex-shrink: 0; }
+  .fix-who .nm { font-weight: 600; font-size: 12.5px; }
+  .fix-who .tm { font-size: 11px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .fix-body { flex: 1; min-width: 0; font-size: 13px; line-height: 1.5; }
+  .fix-body .act { font-weight: 600; color: var(--gold); }
+  .fix-body .det { color: var(--ink-soft); }
+  .fix-new { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ok); background: #EAF3DE; padding: 2px 7px; border-radius: 6px; margin-left: 6px; }
+  @media (max-width: 780px) {
+    .fix-row { flex-direction: column; gap: 3px; }
+    .fix-who { width: auto; display: flex; gap: 8px; align-items: baseline; }
+  }
   .log-line { display: flex; gap: 12px; padding: 11px 4px; border-bottom: 1px solid var(--gold-line); align-items: baseline; }
   .log-line:last-child { border-bottom: none; }
   .log-time { font-size: 11.5px; color: var(--ink-soft); width: 118px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
@@ -238,6 +287,10 @@
   .dash-pub .stale { color: var(--accent); }
   .btn-publish { background: var(--ok); color: #fff; border-radius: 10px; font-weight: 600; font-size: 13px; padding: 9px 16px; border: none; cursor: pointer; display: flex; align-items: center; gap: 6px; }
   .btn-publish:hover { opacity: .9; }
+  .share-p { font-size: 14px; line-height: 1.7; }
+  .share-err { color: var(--danger); font-size: 13.5px; line-height: 1.6; margin-top: 10px; }
+  .share-bar { height: 8px; border-radius: 6px; background: var(--line); overflow: hidden; margin-top: 14px; }
+  .share-bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s; }
   .btn-publish:active { transform: scale(.97); }
   .btn-publish:disabled { background: var(--line); color: var(--ink-soft); cursor: default; opacity: .7; }
   .btn-publish:disabled:hover { opacity: .7; }
@@ -351,6 +404,104 @@
     .modal { margin: 0; border-radius: 0; min-height: 100vh; max-width: 100%; }
     .log-time { width: 100px; }
   }
+
+  /* ===== TÄZE GÖRNÜŞ: 4 bölüm, bir gözleg, uly düwmeler ===== */
+  :root { color-scheme: light; }
+  .btn { min-height: 44px; }
+  .btn-sm { min-height: 38px; }
+  .tabbar .nav { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; border: none; background: none; padding: 9px 4px 8px; font-size: 12.5px; font-weight: 500; color: var(--ink-soft); position: relative; }
+  .tabbar .nav svg, .more-row svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .tabbar .nav.active { color: #7A5718; font-weight: 700; }
+  .badge { background: var(--danger); color: #fff; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 10px; min-width: 17px; text-align: center; }
+  .tabbar .nav .badge { position: absolute; top: 4px; left: calc(50% + 8px); }
+  .sub-bar { max-width: 1120px; margin: 0 auto; padding: 14px 18px 0; display: none; }
+  .sub-bar.show { display: block; }
+  .sub-bar .seg button { min-height: 42px; font-size: 13.5px; }
+  .home-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-soft); margin-bottom: 10px; }
+  .dash-bar { max-width: none; margin: 0; padding: 0; display: block; }
+  .pub-list { border: 1px solid #C0DD97; background: #EAF3DE; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; text-align: left; }
+  .pub-h { font-weight: 600; font-size: 13.5px; color: #27500A; margin-bottom: 4px; }
+  .pub-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 42px; font-size: 14px; }
+  .pub-row .btn { flex-shrink: 0; white-space: nowrap; }
+  .view-note { color: var(--ink-soft); font-size: 13.5px; line-height: 1.6; margin: -4px 0 16px; }
+  .trash-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 10px; }
+  .trash-row > div { flex: 1; min-width: 0; }
+  .trash-row .btn { flex-shrink: 0; }
+  .tm { font-size: 12px; color: var(--ink-soft); line-height: 1.5; margin-top: 2px; }
+  .tx { font-size: 13px; line-height: 1.5; white-space: pre-line; margin-top: 6px; }
+  .issues .iss { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #FBF3DF; border: 1px solid #E8D3A2; color: #6E521C; border-radius: 11px; padding: 10px 14px; font-size: 13px; line-height: 1.55; margin-top: 8px; }
+  .issues .btn { flex-shrink: 0; }
+  .issues .tip { font-size: 12.5px; color: var(--ink-soft); margin-top: 7px; }
+  .scan-card { padding: 14px 16px; margin-bottom: 14px; }
+  .scan-card summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+  .scan-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  .scan-list { max-height: 60vh; overflow: auto; }
+  .scan-row { padding: 9px 4px; border-top: 1px solid var(--gold-line); cursor: pointer; font-size: 14px; }
+  .scan-row .was { color: #8B3A2E; text-decoration: line-through; opacity: .8; }
+  .scan-row .now { font-weight: 500; }
+  .ord-bar { position: sticky; top: 55px; z-index: 5; display: flex; align-items: center; gap: 9px; padding: 10px 0; background: var(--bg); }
+  @media (min-width: 781px) { .ord-bar { top: 116px; } }
+  .ord-bar b { flex: 1; font-size: 16px; }
+  .ord-row { display: flex; align-items: center; gap: 9px; background: var(--card); border: 1px solid var(--line); border-radius: 11px; padding: 6px 8px; margin-bottom: 7px; }
+  .ord-row.moved { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+  .ord-row span { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ord-row input { width: 54px; min-height: 40px; text-align: center; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--ink); font-size: 14px; }
+  .ord-row button { width: 42px; min-height: 42px; border: 1px solid var(--line); border-radius: 9px; background: none; color: var(--ink); font-size: 17px; cursor: pointer; }
+  .ord-row button:disabled { opacity: .3; }
+  .chg { width: 100%; min-height: 46px; margin-bottom: 10px; border: 1px solid #C0DD97; border-radius: 12px; background: #EAF3DE; color: #27500A; font-weight: 600; font-size: 13.5px; padding: 8px 14px; }
+  .new-poem { width: 100%; min-height: 52px; font-size: 15px; border-radius: 13px; margin-bottom: 10px; }
+  .filt { margin: 2px 0 6px; }
+  .filt summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); padding: 9px 4px; }
+  .hits { margin-top: 12px; }
+  .send-box { max-width: 560px; margin: 0 auto; }
+  .send-box p { color: var(--ink-soft); font-size: 13.5px; line-height: 1.7; margin-bottom: 14px; }
+  .more-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 10px 16px; border: none; border-bottom: 1px solid var(--gold-line); background: none; font-size: 14.5px; font-weight: 500; color: var(--ink); text-align: left; }
+  .more-row:last-child { border-bottom: none; }
+  .more-row:hover, .more-row.active { background: var(--bg-warm); }
+  .more-row span:first-of-type { flex: 1; }
+  .menu { position: relative; }
+  .menu > summary { list-style: none; cursor: pointer; border: 1.5px solid var(--line); border-radius: 11px; width: 46px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: var(--ink-soft); }
+  .menu > summary::-webkit-details-marker { display: none; }
+  .menu .pop { position: absolute; right: 0; top: 50px; z-index: 8; width: 250px; background: var(--card); border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 10px 34px rgba(36,29,21,.18); padding: 6px; }
+  .menu .pop button { width: 100%; min-height: 44px; border: none; border-radius: 9px; background: none; text-align: left; padding: 8px 12px; font-size: 13.5px; font-weight: 500; color: var(--ink); }
+  .menu .pop button:hover { background: var(--bg-warm); }
+  .menu .pop button.red { color: #B3163B; }
+  .poet-acts { display: flex; gap: 9px; margin-bottom: 14px; }
+  .poet-acts .btn-gold { flex: 1; }
+
+  /* Goşgy ýazylýan ýer — Word ýaly */
+  .rich { min-height: 300px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 16px; font-family: 'Playfair Display', Georgia, serif; font-size: 17px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; outline: none; cursor: text; }
+  .rich:focus { border-color: var(--gold); }
+  .rich.empty::before { content: attr(data-ph); position: absolute; white-space: pre-line; color: #9A8C72; pointer-events: none; }
+  .rich .q { border-left: 3px solid var(--gold); padding-left: 13px; font-style: italic; color: #5E5138; background: #FBF7EE; }
+  .rich .sep { text-align: center; color: var(--gold); letter-spacing: .3em; user-select: none; }
+  .mk-bar { position: sticky; top: -18px; z-index: 4; background: var(--card); padding: 8px 0; margin-bottom: 4px; }
+  .mk-btn { min-height: 42px; padding: 6px 13px; font-size: 13.5px; }
+  .mk-btn[aria-pressed=true] { background: #8A6420; border-color: #8A6420; color: #fff; }
+  .mk-hint { font-size: 12.5px; }
+  .extra { margin: 14px 0 6px; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; }
+  .extra summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink-soft); padding: 13px 0; }
+  .plain-mode .rich, .plain-mode .mk-bar { display: none; }
+  body:not(.x) #poemText { display: none; }
+  body:not(.x) .plain-mode #poemText { display: block; }
+
+  @media (max-width: 780px) {
+    .tabbar { position: fixed; top: auto; bottom: 0; left: 0; right: 0; z-index: 30; border-bottom: none; border-top: 1px solid var(--gold-line); padding: 0 4px env(safe-area-inset-bottom); }
+    #app { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+    .toast { bottom: 88px; width: max-content; max-width: 90vw; }
+    .poet-list-scroll { max-height: none; overflow: visible; }
+    .poet-hero { padding: 15px; }
+    .poet-hero .big-av { width: 58px; height: 58px; }
+    .poet-hero h2 { font-size: 20px; }
+    input, textarea, select { font-size: 16px !important; }
+    .modal.modal-xl { overflow: visible; }
+    .modal-xl .ed-left { overflow: visible; padding: 14px 16px; }
+    .modal-xl .modal-foot { position: sticky; bottom: 0; z-index: 5; }
+    .mk-bar { top: 0; }
+    .mk-btn { flex: 1 0 auto; justify-content: center; padding: 6px 7px; font-size: 13px; }
+    .mk-bar { gap: 5px; }
+    .mk-btn .lbl { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -390,27 +541,31 @@
     </div>
   </div>
 
-  <div class="tabbar">
-    <button class="tab active" id="tabPoets" onclick="switchTab('poets')"><span>Şahyrlar</span></button>
-    <button class="tab" id="tabNotice" onclick="switchTab('notice')"><span>Bildiriş</span></button>
-    <button class="tab" id="tabHero" onclick="switchTab('hero')"><span>Baş slaýd</span></button>
-    <button class="tab" id="tabPending" onclick="switchTab('pending')"><span>Teklipler</span><span class="badge" id="pendBadge" style="display:none;">0</span></button>
-    <button class="tab" id="tabDict" onclick="switchTab('dict')"><span>Sözlük</span><span class="badge" id="dictBadge" style="display:none;">0</span></button>
-    <button class="tab" id="tabLog" onclick="switchTab('log')" style="display:none;"><span>Hereketler</span></button>
+  <nav class="tabbar" aria-label="Bölümler">
+    <button class="nav active" id="navPoets" onclick="switchTab('poets')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.500-5-2-9-1.500V19c4-.5 7 0 9 1.500 2-1.500 5-2 9-1.500V4.500C17 4 14 4.500 12 6zM12 6v14"/></svg>Goşgular</button>
+    <button class="nav no-corr" id="navSend" onclick="switchTab('send')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>Ýetir</button>
+    <button class="nav" id="navCheck" onclick="switchTab('fixes')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l4 4L17 7M12 16l1 1L22 8"/></svg>Barla<span class="badge" id="navBadge" style="display:none;">0</span></button>
+    <button class="nav" id="navMore" onclick="switchTab('more')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Başga</button>
+  </nav>
+
+  <div class="sub-bar" id="checkBar">
+    <div class="seg">
+      <button id="tabFixes" onclick="switchTab('fixes')">Düzedişler <span class="badge" id="fixBadge" style="display:none;">0</span></button>
+      <button class="no-corr" id="tabScan" onclick="switchTab('scan')">Ýalňyşlar</button>
+      <button class="no-corr" id="tabPending" onclick="switchTab('pending')">Teklipler <span class="badge" id="pendBadge" style="display:none;">0</span></button>
+    </div>
   </div>
+  <div class="sub-bar" id="moreBar"><button class="btn btn-ghost btn-sm" onclick="switchTab('more')">‹ Başga</button></div>
 
   <div class="view active" id="viewPoets">
-    <!-- Hemişe görünýän dashboard -->
-    <div id="dashBar" class="dash-bar"></div>
     <div class="poets-wrap">
       <div class="split">
         <div class="pane-poets">
-          <input class="search-box" id="poetSearch" placeholder="Şahyr gözle…" oninput="onSearchInput()" style="margin-bottom:8px;">
-          <div class="seg" style="margin-bottom:8px;">
-            <button id="sm_poets" class="on" onclick="setSearchMode('poets')">Şahyrlar</button>
-            <button id="sm_poems" onclick="setSearchMode('poems')">Goşgularyň içinde</button>
-          </div>
-          <div id="poetTools">
+          <div id="dashBar" class="dash-bar"></div>
+          <button class="btn btn-gold new-poem no-corr" onclick="openPoemEditor(null)">+ Täze goşgy</button>
+          <input class="search-box" id="poetSearch" type="search" placeholder="Şahyr ýa-da goşgy gözle" aria-label="Şahyr ýa-da goşgy gözle" oninput="onSearchInput()">
+          <details class="filt" id="poetTools">
+            <summary>Süzgüç we tertip</summary>
             <div class="seg">
               <button id="so_era" class="on" onclick="setPoetSort('era')">Döwür</button>
               <button id="so_year" onclick="setPoetSort('year')">Doglan ýyly</button>
@@ -426,17 +581,35 @@
               <button type="button" id="visFiltVisible" onclick="setPoetVisFilter('visible')">Görünýän</button>
               <button type="button" id="visFiltHidden" onclick="setPoetVisFilter('hidden')">Gizlenen</button>
             </div>
-            <div style="display:flex;gap:8px;margin-top:10px;">
-              <button class="btn btn-outline btn-sm" style="flex:1;" onclick="openPoetEditor(null)">+ Täze şahyr</button>
-              <button class="btn btn-gold btn-sm" style="flex:1;" onclick="openPoemEditor(null)">+ Täze goşgy</button>
-            </div>
-          </div>
+          </details>
           <div class="res-count" id="resCount"></div>
-          <div class="poet-list-scroll"><div id="poetList" style="margin-top:6px;"></div></div>
+          <div class="poet-list-scroll"><div id="poetList" style="margin-top:6px;"></div><div class="hits" id="poemHits"></div></div>
         </div>
         <div class="pane-main" id="poetMain">
           <div class="hint">Şahyr saýlaň</div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="viewSend">
+    <div class="inner-wrap"><div class="send-box">
+      <div class="section-title serif">Okyjylara ýetir</div>
+      <div id="sendBox"></div>
+    </div></div>
+  </div>
+
+  <div class="view" id="viewMore">
+    <div class="inner-wrap" style="max-width:640px;">
+      <div class="section-title serif">Başga</div>
+      <div class="card" style="overflow:hidden;">
+        <button class="more-row no-corr" onclick="openPoetEditor(null)"><span>Täze şahyr goş</span></button>
+        <button class="more-row no-corr" id="tabNotice" onclick="switchTab('notice')"><span>Okyjylara bildiriş</span></button>
+        <button class="more-row no-corr" id="tabHero" onclick="switchTab('hero')"><span>Baş sahypanyň slaýdlary</span></button>
+        <button class="more-row" id="tabDict" onclick="switchTab('dict')"><span>Sözlük</span><span class="badge" id="dictBadge" style="display:none;">0</span></button>
+        <button class="more-row" id="tabTrash" onclick="switchTab('trash')" style="display:none;"><span>Pozulanlar</span></button>
+        <button class="more-row" id="tabLog" onclick="switchTab('log')" style="display:none;"><span>Ätiýaç nusgalar we taryh</span></button>
+        <button class="more-row" id="moreSeal" onclick="removeSeal()" style="display:none;"><span>Möhüri şu enjamdan aýyr</span></button>
       </div>
     </div>
   </div>
@@ -490,7 +663,7 @@
 
       <div class="card" style="padding:14px 16px; margin-bottom:16px;">
         <div id="dictStatus" style="font-size:13px; color:var(--ink-soft);">Ýüklenýär…</div>
-        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <div class="no-corr" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <button class="btn btn-primary btn-sm" id="dictPublishBtn" onclick="doDictPublish()" disabled>Neşir et</button>
           <span style="font-size:12px;color:var(--ink-soft);">
             Neşir edilende düzedişler ýama bolup programma gidýär.
@@ -512,13 +685,45 @@
     </div>
   </div>
 
+  <div class="view" id="viewFixes">
+    <div class="inner-wrap" style="max-width:820px;">
+      <div class="section-title serif">Düzedişler</div>
+      <p id="fixIntro" style="color:var(--ink-soft);font-size:13.5px;line-height:1.6;margin:-4px 0 14px;">Şahyrlara, goşgulara we sözlüge edilen soňky üýtgeşmeler — kim, haçan, nämä. Setire basyp näme üýtgändigini görüň, «Gördüm» ýa-da «Yzyna gaýtar» ediň.</p>
+      <div class="seg" id="fixWho" style="margin-bottom:10px;"></div>
+      <input class="search-box" id="fixSearch" placeholder="Şahyryň, goşgynyň ýa sözüň ady boýunça gözle…" oninput="renderFixes()" style="margin-bottom:4px;">
+      <div class="fix-count-bar">
+        <div class="res-count" id="fixCount"></div>
+        <button class="btn btn-outline btn-sm" id="fixAllSeenBtn" onclick="markAllFixSeen()" style="display:none;">✓ Görkezilenleriň hemmesini gördüm</button>
+      </div>
+      <div class="card" style="padding:6px 16px;" id="fixList"></div>
+    </div>
+  </div>
+
+  <div class="view" id="viewTrash">
+    <div class="inner-wrap" style="max-width:640px;">
+      <div class="section-title serif">Pozulanlar</div>
+      <p class="view-note">Pozulan goşgy we şahyr şu ýerde 30 gün durýar. «Yzyna al» bassaň, öňki ýerine gaýdýar.</p>
+      <div id="trashList"></div>
+    </div>
+  </div>
+
+  <div class="view" id="viewScan">
+    <div class="inner-wrap" style="max-width:760px;">
+      <div class="section-title serif">Goşgulardaky ýalňyşlar</div>
+      <p class="view-note">Ähli goşgularda rus harpyny, otur bilen gutarýan ady we beýleki ýalňyşlary gözleýär. Özüň basmasaň hiç zat üýtgemeýär.</p>
+      <button class="btn btn-gold" id="scanBtn" onclick="runScan()">Ähli goşgyny barla</button>
+      <div id="scanBox" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
   <div class="view" id="viewLog">
     <div class="inner-wrap">
       <div class="section-title serif">Editorlaryň soňky girişi</div>
       <div class="sessions-grid" id="sessGrid"></div>
       <div class="section-title serif">Ätiýaçlyk nusgalar</div>
       <div style="margin-bottom:10px;">
-        <button class="btn btn-outline btn-sm" onclick="doMakeBackup()">Ätiýaçlyk al</button>
+        <button class="btn btn-gold btn-sm" id="dlNowBtn" onclick="downloadNow()">Şu günki nusgany kompýutere ýükle</button>
+        <button class="btn btn-outline btn-sm" onclick="doMakeBackup()">Diňe Diskde nusga al</button>
         <span style="font-size:12px;color:var(--ink-soft);margin-left:8px;">Iň köp 10 nusga. Timer her 3 günden hem alýar.</span>
       </div>
       <div class="card" style="padding: 6px 16px; margin-bottom: 24px;" id="backupsList"></div>
@@ -539,11 +744,12 @@
       <button class="btn btn-ghost" onclick="closePoemEditor()" style="font-size:22px;line-height:1;">×</button>
     </div>
     <div class="seg ed-tabs">
-      <button id="pt_write" class="on" onclick="setEdTab(false)">✍ Ýazgy</button>
-      <button id="pt_view" onclick="setEdTab(true)">◉ Öňsyn</button>
+      <button id="pt_write" class="on" onclick="setEdTab(false)">Ýazgy</button>
+      <button id="pt_view" onclick="setEdTab(true)">Programmada görnüşi</button>
     </div>
     <div class="modal-body">
       <div class="ed-left">
+        <div class="corr-note only-corr">Korrektor hökmünde diňe bar tekstiň harp ýalňyşlaryny düzedip bilersiňiz. Uly üýtgeşme, täze tekst goşmak ýa-da pozmak serwer tarapyndan ret edilýär.</div>
         <div class="draft-bar" id="draftBar">
           <span style="flex:1;">💾 Ýatda galan taslama tapyldy — dikeltmelimi?</span>
           <button class="btn btn-ok btn-sm" onclick="restoreDraft()">Dikelt</button>
@@ -554,44 +760,52 @@
           <select id="poemPoetPick" onchange="onPoemPoetPick()"></select>
         </div>
         <div class="fl">
-          <label>Goşgynyň ady</label>
-          <input id="poemTitle" type="text" placeholder="Meselem: Türkmeniň" oninput="edChanged()">
+          <label for="poemTitle">Goşgynyň ady</label>
+          <input id="poemTitle" type="text" oninput="edChanged()">
+          <div class="mk-hint" id="titleHint" aria-live="polite" style="margin:6px 0 0;"></div>
         </div>
-        <div class="fl">
-          <label>Epigraf <span style="font-weight:400;">(hökman däl)</span></label>
-          <input id="poemEpigraph" type="text" placeholder="Goşgynyň öňünden gelýän setir…" oninput="edChanged()">
-        </div>
-        <div class="fl">
-          <label>Razdel (bölüm)</label>
-          <div class="seg">
-            <button id="secm_keep" class="on" onclick="setSectionMode('keep')">Öňküde galsyn</button>
-            <button id="secm_new" onclick="setSectionMode('new')">Täze razdel</button>
-            <button id="secm_none" onclick="setSectionMode('none')">Razdelsiz</button>
+        <div class="fl" id="poemTextWrap" style="margin-bottom:8px;">
+          <label id="poemTextLabel">Goşgynyň teksti</label>
+          <div class="mk-bar" onmousedown="if(event.target.closest('button'))event.preventDefault()">
+            <button class="mk-btn" id="mkBold" aria-pressed="false" onclick="richMark(1)"><span class="ico" style="font-weight:700;">B</span> Ýogyn</button>
+            <button class="mk-btn" id="mkItalic" aria-pressed="false" onclick="richMark(2)"><span class="ico" style="font-style:italic;">I</span> Italik</button>
+            <button class="mk-btn" id="mkQuote" aria-pressed="false" onclick="richQuote()"><span class="ico">❝</span> Sitata</button>
+            <button class="mk-btn" onclick="richSep()"><span class="ico">✳</span> Bölüji</button>
+            <button class="mk-btn" onclick="richUndo()" aria-label="Yza al"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="lbl">Yza al</span></button>
           </div>
-          <div class="sec-input-wrap" id="secInputWrap">
-            <input id="poemSection" type="text" placeholder="Razdeliň ady: Lirika, Rubagylar…" oninput="edChanged()">
-          </div>
-          <div class="mk-hint" id="secHint" style="margin:7px 0 0;"></div>
-        </div>
-        <div class="fl" style="margin-bottom:8px;">
-          <label>Goşgynyň teksti</label>
-          <div class="mk-bar">
-            <button class="mk-btn" onclick="applyMarkup('bold')" title="Saýlanan teksti ýogyn edýär"><span class="ico" style="font-weight:700;">B</span> Ýogyn</button>
-            <button class="mk-btn" onclick="applyMarkup('italic')" title="Saýlanan teksti italik edýär"><span class="ico" style="font-style:italic;">I</span> Italik</button>
-            <button class="mk-btn" onclick="applyMarkup('quote')" title="Setiri sitata görnüşine geçirýär"><span class="ico">›</span> Sitata</button>
-            <button class="mk-btn" onclick="applyMarkup('stanza')" title="Bezegli bent aýyryjy (***) goýýar"><span class="ico">✳</span> Bent aýyryjy</button>
-            <span style="width:1px;background:var(--line);margin:0 3px;"></span>
-            <input type="number" id="stanzaSize" value="4" min="2" max="20" style="width:48px;padding:6px;border:1px solid var(--line);border-radius:8px;font-size:13px;text-align:center;" title="Bir bentdäki setir sany">
-            <button class="mk-btn" onclick="autoStanza()" title="Teksti awtomatik bentlere bölýär">✂ Bentlere böl</button>
-          </div>
-          <textarea id="poemText" class="poem-area" style="min-height:300px;" placeholder="Goşgynyň setirlerini şu ýere ýazyň…&#10;Bentleri boş setir bilen aýyryň." oninput="edChanged()"></textarea>
+          <div style="position:relative;"><div id="poemRich" class="rich" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="poemTextLabel" spellcheck="false" data-ph="Goşgyny şu ýere ýaz ýa-da goý"></div></div>
+          <textarea id="poemText" class="poem-area" style="min-height:300px;" oninput="edChanged()" aria-labelledby="poemTextLabel"></textarea>
           <div class="counter" id="poemCounter"></div>
-          <div class="mk-hint" style="margin-top:7px;">**ýogyn** · *italik* · setir başynda «&gt;» — sitata · aýratyn setirde «***» — bezegli bent aýyryjy. Netijäni gapdaldaky öňsynde dessine görersiňiz.</div>
+          <div class="issues" id="poemIssues" aria-live="polite"></div>
+          <div class="mk-hint" style="margin-top:7px;">Sözi ýa-da setirleri saýla, soň düwmä bas. Hiç zat saýlamasaň, duran setiriň üýtgeýär. Ýene bassaň aýrylýar.</div>
         </div>
+        <details class="extra" id="poemExtra">
+          <summary>Goşmaça: epigraf, bölüm, bentlere bölmek</summary>
+          <div class="fl no-corr">
+            <label for="stanzaSize">Bentlere böl: näçe setirden?</label>
+            <div style="display:flex;gap:8px;"><input type="number" id="stanzaSize" value="4" min="2" max="20" style="width:80px;"><button class="btn btn-outline btn-sm" onclick="autoStanza()">Böl</button></div>
+          </div>
+          <div class="fl">
+            <label for="poemEpigraph">Epigraf</label>
+            <input id="poemEpigraph" type="text" placeholder="Goşgynyň öňünden gelýän setir" oninput="edChanged()">
+          </div>
+          <div class="fl">
+            <label>Bölüm</label>
+            <div class="seg">
+              <button id="secm_keep" class="on" onclick="setSectionMode('keep')">Öňküde galsyn</button>
+              <button id="secm_new" class="no-corr" onclick="setSectionMode('new')">Täze bölüm</button>
+              <button id="secm_none" class="no-corr" onclick="setSectionMode('none')">Bölümsiz</button>
+            </div>
+            <div class="sec-input-wrap" id="secInputWrap">
+              <input id="poemSection" type="text" placeholder="Bölümiň ady: Lirika, Rubagylar" oninput="edChanged()">
+            </div>
+            <div class="mk-hint" id="secHint" style="margin:7px 0 0;"></div>
+          </div>
+        </details>
         <div class="dup-warn" id="dupWarn"></div>
       </div>
       <div class="ed-right">
-        <div class="ed-right-label">◉ Janly öňsyn — programmada çykjak görnüşi</div>
+        <div class="ed-right-label">Programmada şeýle görner</div>
         <div id="poemPreview"></div>
       </div>
     </div>
@@ -601,7 +815,7 @@
         <button class="btn btn-outline" onclick="closePoemEditor()">Ýatyr</button>
         <span class="foot-keys"><kbd>Ctrl</kbd>+<kbd>S</kbd> sakla · <kbd>Esc</kbd> ýap</span>
       </div>
-      <button class="btn btn-danger" id="delPoemBtn" onclick="deletePoem()" style="display:none;">Poz</button>
+      <button class="btn btn-danger no-corr" id="delPoemBtn" onclick="deletePoem()" style="display:none;">Poz</button>
     </div>
   </div>
 </div>
@@ -614,7 +828,8 @@
       <button class="btn btn-ghost" onclick="closePoetEditor()" style="font-size:22px;line-height:1;">×</button>
     </div>
     <div class="modal-body">
-      <div class="fl">
+      <div class="corr-note only-corr">Korrektor hökmünde diňe ady, ýaşan ýyllary we terjimehaly düzedip bilersiňiz. Surat we döwür üýtgemeýär.</div>
+      <div class="fl no-corr">
         <label>Şahyryň suraty</label>
         <div class="img-up">
           <div class="img-preview" id="poetImgPreview"><span>?</span></div>
@@ -625,7 +840,7 @@
           </div>
         </div>
       </div>
-      <div class="fl">
+      <div class="fl no-corr">
         <label>Başlykdaky çarçuwa</label>
         <div class="align-wrap">
           <div class="align-preview" id="alignPreviewBox">
@@ -663,7 +878,7 @@
         <button class="btn btn-gold" id="savePoetBtn" onclick="savePoet()">Ýatda sakla</button>
         <button class="btn btn-outline" onclick="closePoetEditor()">Ýatyr</button>
       </div>
-      <button class="btn btn-danger" id="delPoetBtn" onclick="deletePoet()" style="display:none;">Şahyry poz</button>
+      <button class="btn btn-danger no-corr" id="delPoetBtn" onclick="deletePoet()" style="display:none;">Şahyry poz</button>
     </div>
   </div>
 </div>
@@ -700,9 +915,9 @@
         </div>
         <div class="fl" style="margin-bottom:8px;">
           <label>Ýa-da goşgulary şu ýere ýapyşdyryň</label>
-          <textarea id="bulkText" style="min-height:320px;font-family:'Playfair Display';font-size:14px;line-height:1.7;" oninput="onBulkInput()" placeholder="Birinji goşgynyň ady&#10;Birinji setiri&#10;Ikinji setiri&#10;===&#10;Ikinji goşgynyň ady&#10;Teksti…"></textarea>
+          <textarea id="bulkText" style="min-height:320px;font-family:'Playfair Display';font-size:14px;line-height:1.7;" oninput="onBulkInput()" placeholder="Birinji goşgynyň ady&#10;&#10;Birinji setiri&#10;Ikinji setiri&#10;===&#10;Ikinji goşgynyň ady&#10;Teksti…"></textarea>
         </div>
-        <div class="mk-hint">Düzgünler: her goşgynyň <b>1-nji setiri — ady</b>, galany — teksti. Goşgular <b>===</b> bilen aýrylýar, bentler — boş setir bilen.<br>Täze razdel açmak üçin goşgynyň iň ýokarsynda: <b>@razdel Lirika</b>. Razdelden çykmak üçin diňe: <b>@razdel</b>.<br>Word faýlynda: bentler 1 boş setir, goşgular 2 boş setir (ýa ===) bilen aýrylmaly — ýogyn/italik saklanýar.</div>
+        <div class="mk-hint">Goşgynyň <b>adynyň aşagynda boş setir</b> goýuň. Atsyz goşgyny göni ýazyberiň, birinji setir ýerinde galýar. Goşgular <b>===</b> bilen aýrylýar, bentler — boş setir bilen.<br>Täze razdel açmak üçin goşgynyň iň ýokarsynda: <b>@razdel Lirika</b>. Razdelden çykmak üçin diňe: <b>@razdel</b>.<br>Word faýlynda: bentler 1 boş setir, goşgular 2 boş setir (ýa ===) bilen aýrylmaly — ýogyn/italik saklanýar.</div>
       </div>
       <div class="ed-right">
         <div class="ed-right-label">◉ Janly öňsyn — barlaň, düzediň, soň goşuň</div>
@@ -720,7 +935,43 @@
   </div>
 </div>
 
+<!-- ===== JIKME-JIK DEŇEŞDIRME ===== -->
+<div class="overlay" id="diffOverlay">
+  <div class="modal" style="max-width:760px;">
+    <div class="modal-head">
+      <div>
+        <h3>Näme üýtgedi</h3>
+        <div class="who-for" id="diffWho"></div>
+      </div>
+      <button class="btn btn-ghost" onclick="closeDiff()" style="font-size:22px;line-height:1;">×</button>
+    </div>
+    <div class="modal-body" id="diffBody"></div>
+    <div class="modal-foot">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="closeDiff()">Ýap</button>
+        <button class="btn btn-outline" id="diffOpenBtn" onclick="diffOpenPoem()" style="display:none;">Goşgyny aç</button>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-danger" id="diffRevertBtn" onclick="diffRevert()" style="display:none;">↩ Yzyna gaýtar</button>
+        <button class="btn btn-ok" id="diffReviewBtn" onclick="diffReview()" style="display:none;">✓ Gördüm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ===== TASSYKLAMA MODALY ===== -->
+<div class="overlay" id="shareOverlay">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-head">
+      <h3>Paýlaşylýan faýl</h3>
+      <button class="btn btn-ghost" onclick="closeShare()" style="font-size:22px;line-height:1;" aria-label="Ýap">×</button>
+    </div>
+    <div class="modal-body" id="shareBody"></div>
+    <div class="modal-foot" id="shareFoot"></div>
+    <input type="file" id="sealInput" accept=".pem,application/x-pem-file,application/octet-stream,text/plain" style="display:none" onchange="onSealPicked(event)">
+  </div>
+</div>
+
 <div class="overlay" id="cfOverlay" style="z-index:80;">
   <div class="modal cf-modal">
     <div class="modal-body" style="padding:26px 24px 22px;">
@@ -737,9 +988,10 @@
 <script>
 const API = 'https://functions.yandexcloud.net/d4eo3o1jdsg8ed74gccl';
 let auth=null, me=null, poets=[], curPoetId=null, curPoems=[], editingPoemId=null, editingPoetId=null, pickedImagePath=null, poemSort='old', lastPublished=null, catalogVersion=null, needsMigration=false, poetVisFilter='all';
-let poetSortMode='era', eraFilter='all', searchMode='poets', poemsCache={}, poemQuery='';
+let poetSortMode='era', eraFilter='all', poemsCache={}, poemQuery='';
 let edDirty=false, sectionMode='keep', bulkPoems=[], searchTimer=null, draftTimer=null, bulkTimer=null;
 
+function isCorrector(){ const r=String(me&&me.role||'').toLowerCase(); return r==='corrector'||r==='korrektor'; }
 function b64(s){ return btoa(unescape(encodeURIComponent(s))); }
 async function api(query, method, body){
   const opts={ method:method||'GET', headers:{} };
@@ -749,6 +1001,8 @@ async function api(query, method, body){
   let data; try{ data=await res.json(); }catch(e){ data={}; }
   if(!res.ok){
     const err=new Error(data.error||'Näsazlyk');
+    err.status=res.status;
+    err.data=data;
     if(data.blockedMinutes!=null) err.blockedMinutes=data.blockedMinutes;
     if(data.attemptsLeft!=null) err.attemptsLeft=data.attemptsLeft;
     throw err;
@@ -808,10 +1062,13 @@ function cfDone(v){
   if(cfResolve){ const r=cfResolve; cfResolve=null; r(v); }
 }
 
-async function refreshPoets(){
-  const poetsData=await api('?action=poets');
-  if(Array.isArray(poetsData)){ poets=poetsData; }
-  else { poets=poetsData.poets||[]; lastPublished=poetsData.lastPublished||null; catalogVersion=poetsData.version||null; }
+async function refreshPoets(){ applyPoets(await api('?action=poets')); }
+function applyPoets(d){
+  if(Array.isArray(d)){ poets=d; lastPublished=null; catalogVersion=null; return; }
+  poets=d.poets||[]; lastPublished=d.lastPublished||null; catalogVersion=d.version||null;
+  // Serwer haýsy şahyrda neşir edilmedik üýtgeşme bardygyny ýatda saklaýar —
+  // panel ýapylyp açylsa-da, başga enjamdan girilse-de sanaw ýitmeýär.
+  (d.unpublished||[]).forEach(function(u){ pendingPubs[u.id]=u.name; });
 }
 
 // ----- surat cache -----
@@ -853,17 +1110,22 @@ async function doLogin(){
     poemsCache={};
     const poetsData=await api('?action=poets');
     // täze gurluş: {poets:[...], lastPublished, version} ýa-da köne: [...]
-    if(Array.isArray(poetsData)){ poets=poetsData; lastPublished=null; catalogVersion=null; }
-    else { poets=poetsData.poets||[]; lastPublished=poetsData.lastPublished||null; catalogVersion=poetsData.version||null; }
+    pendingPubs={};
+    applyPoets(poetsData);
     needsMigration = !me.migrated;
     document.getElementById('whoami').textContent=me.username;
     const chip=document.getElementById('roleChip');
-    chip.textContent=me.role==='admin'?'Admin':'Editor';
-    chip.className='role-chip'+(me.role==='admin'?' admin':'');
+    const corr=isCorrector();
+    chip.textContent=me.role==='admin'?'Admin':(corr?'GercheknazarA':'Editor');
+    chip.className='role-chip'+(me.role==='admin'?' admin':(corr?' corrector':''));
+    document.body.classList.toggle('role-corrector', corr);
     document.getElementById('login').style.display='none';
     document.getElementById('app').style.display='block';
-    if(me.role==='admin') document.getElementById('tabLog').style.display='flex';
-    renderPoets(); renderWelcome(); loadPending();
+    ['tabLog','tabTrash','moreSeal'].forEach(id=>{ document.getElementById(id).style.display=me.role==='admin'?'flex':'none'; });
+    switchTab('poets');
+    renderPoets(); renderWelcome();
+    if(!corr) loadPending();
+    checkFixBadge();
   }catch(e){
     auth=null;
     // blok ýa-da synanyşyk habary
@@ -967,7 +1229,7 @@ function renderDictEditor(){
     '</div>'+
     '<div style="font-size:12px;color:var(--ink-soft);margin-bottom:6px;">Manylar</div>'+
     '<div id="dwSenses"></div>'+
-    '<button class="btn btn-outline btn-sm" onclick="dictAddSense()" style="margin-top:8px;">+ Many goş</button>'+
+    '<button class="btn btn-outline btn-sm no-corr" onclick="dictAddSense()" style="margin-top:8px;">+ Many goş</button>'+
     '<div style="margin-top:16px;display:flex;gap:8px;">'+
       '<button class="btn btn-primary btn-sm" onclick="doDictSave()">Ýatda sakla</button>'+
       '<button class="btn btn-outline btn-sm" onclick="closeDictEditor()">Ýap</button>'+
@@ -985,7 +1247,7 @@ function renderDictSenses(){
     h+='<div style="border:1px solid var(--gold-line);border-radius:10px;padding:10px;margin-bottom:8px;">'+
        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">'+
          '<b style="font-size:13px;">'+(i+1)+'.</b>'+
-         '<button class="btn btn-outline btn-sm" style="margin-left:auto;" '+
+         '<button class="btn btn-outline btn-sm no-corr" style="margin-left:auto;" '+
          'onclick="dictRemoveSense('+i+')">Poz</button>'+
        '</div>'+
        '<textarea id="dsText'+i+'" rows="2" class="search-box" '+
@@ -1070,23 +1332,107 @@ async function doDictPublish(){
   }catch(e){ toast(e.message,'err'); }
 }
 
-function doLogout(){ auth=null; me=null; curPoetId=null; document.body.classList.remove('detail-open'); document.getElementById('lp').value=''; document.getElementById('app').style.display='none'; document.getElementById('login').style.display='flex'; }
+function doLogout(){ shareBlob=null; document.getElementById('shareOverlay').classList.remove('open'); auth=null; me=null; curPoetId=null; document.body.classList.remove('detail-open','role-corrector'); document.getElementById('lp').value=''; document.getElementById('app').style.display='none'; document.getElementById('login').style.display='flex'; }
 
 // ----- TABS -----
+const TAB_GROUP={poets:'poets',send:'send',fixes:'check',pending:'check',more:'more',scan:'check',trash:'more',notice:'more',hero:'more',dict:'more',log:'more'};
+let curTab='poets';
 function switchTab(name){
-  ['poets','notice','hero','pending','dict','log'].forEach(t=>{
+  curTab=name;
+  if(name!=='poets') navGuard();
+  ['poets','send','more','notice','hero','fixes','pending','scan','trash','dict','log'].forEach(t=>{
     document.getElementById('view'+cap(t)).classList.toggle('active', t===name);
-    document.getElementById('tab'+cap(t)).classList.toggle('active', t===name);
+    const b=document.getElementById('tab'+cap(t));
+    if(b){ b.classList.toggle('active', t===name); b.classList.toggle('on', t===name); }
   });
+  const g=TAB_GROUP[name];
+  ['poets','send','check','more'].forEach(x=>{
+    const n=document.getElementById('nav'+cap(x));
+    n.classList.toggle('active',x===g);
+    if(x===g) n.setAttribute('aria-current','page'); else n.removeAttribute('aria-current');
+  });
+  document.getElementById('checkBar').classList.toggle('show',g==='check');
+  document.getElementById('moreBar').classList.toggle('show',g==='more'&&name!=='more');
   if(name==='log') loadLog();
+  if(name==='trash') loadTrash();
+  if(name==='send') renderDashboard();
   if(name==='pending') loadPending();
+  if(name==='fixes') loadFixes(true);
   if(name==='notice') loadNoticeForm();
   if(name==='hero') loadHeroForm();
   if(name==='dict') loadDictStatus();
 }
+// Telefonda «yza» basylanda panel ýapylmasyn: bir ädim yza gaýdýar.
+let guardOn=false;
+function navGuard(){ if(!guardOn){ history.pushState({bulak:1},''); guardOn=true; } }
+window.addEventListener('popstate',function(){
+  guardOn=false;
+  if(!me) return;
+  if(overlayOpen('cfOverlay')) cfDone(false);
+  else if(overlayOpen('poemOverlay')) closePoemEditor();
+  else if(overlayOpen('bulkOverlay')) closeBulk();
+  else if(overlayOpen('poetOverlay')) closePoetEditor();
+  else if(overlayOpen('shareOverlay')) closeShare();
+  else if(overlayOpen('diffOverlay')) closeDiff();
+  else if(curTab!=='poets') switchTab(TAB_GROUP[curTab]==='more'&&curTab!=='more'?'more':'poets');
+  else if(document.body.classList.contains('detail-open')) backToList();
+  else return;
+  navGuard();
+});
+function navBadge(){
+  let n=0;
+  ['fixBadge','pendBadge'].forEach(id=>{ const b=document.getElementById(id); if(b.style.display!=='none') n+=parseInt(b.textContent,10)||0; });
+  const b=document.getElementById('navBadge');
+  b.style.display=n?'inline-block':'none'; b.textContent=n>99?'99+':n;
+}
 function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
 
 // ----- POETS -----
+// <barlag> — ýalňyş gözleýän arassa funksiýalar (köpçülikleýin düzediş hem şulary ulanýar)
+const CYR={ 'а':'a','е':'e','о':'o','р':'p','с':'c','у':'y','х':'x','і':'i','к':'k','м':'m','т':'t','А':'A','В':'B','Е':'E','К':'K','М':'M','Н':'H','О':'O','Р':'P','С':'C','Т':'T','У':'Y','Х':'X','І':'I' };
+// Türkmen setiriniň içindäki rus harplary. Hakyky rusça setire degilmeýär.
+function fixChars(text){
+  return String(text||'').split('\n').map(function(line){
+    if(!/[\u0400-\u04FF]/.test(line)||!/[A-Za-zÀ-ž]/.test(line)) return line;
+    const russian=/[бвгджзийклмнптфцчшщъыьэюяёБГДЖЗИЙЛПФЦЧШЩЪЫЬЭЮЯЁ]/.test(line);
+    return line.replace(/[\p{L}]+/gu,function(w){
+      if(!/[\u0400-\u04FF]/.test(w)) return w;
+      if(russian&&!/[A-Za-zÀ-ž]/.test(w)) return w;
+      const o=w.replace(/[\u0400-\u04FF]/g,function(c){ return CYR[c]||c; });
+      return /[\u0400-\u04FF]/.test(o)?w:o;
+    });
+  }).join('\n');
+}
+// Ady otur / iki nokat bilen gutarsa: `"Aladasy ýetik dünýäň ,"` → `"Aladasy ýetik dünýäň..."`
+function fixTitle(title){
+  let t=String(title||'').trim();
+  if(!/[,;:]\s*["”»]?$/.test(t)) return title;
+  const m=t.match(/^["“«](.*[,;:])\s*["”»]$/);
+  return autoTitle(m?m[1]:t);
+}
+// Başdaky sitatanyň yzyndaky awtor ady (`**O.Myradow**`) hem sitata bolmaly.
+function fixAuthor(text){
+  const L=String(text||'').split('\n');
+  let i=0; while(i<L.length&&!L[i].trim()) i++;
+  const from=i; while(i<L.length&&/^\s*>/.test(L[i])) i++;
+  if(i>from&&i<L.length&&/^\s*\*+\(?[A-ZÄÇÖÜÝŇŞŽ]\.\s?[A-ZÄÇÖÜÝŇŞŽ][^\s*]+\)?\*+\s*$/.test(L[i])) L[i]='> '+L[i].trim();
+  return L.join('\n');
+}
+function fixSpaces(text){ return String(text||'').replace(/(\S)[ \u00a0]{2,}(?=\S)/g,function(m,a){ return a==='>'?m:a+' '; }); }
+function poemProblems(title,text){
+  const o=[];
+  if(fixChars(title)!==title||fixChars(text)!==text) o.push('Türkmen sözüniň içinde rus harpy bar, gözlegde tapylmaýar');
+  if(fixTitle(title)!==title) o.push('Ady otur ýa iki nokat bilen gutarýar');
+  if(fixAuthor(text)!==text) o.push('Sitatanyň awtory sitata edilmändir');
+  if(fixSpaces(text)!==text) o.push('Sözleriň arasynda artyk boşluk bar');
+  return o;
+}
+function noStanzas(text){
+  const L=String(text||'').split('\n');
+  return !L.some(function(l,i){ return i>0&&i<L.length-1&&!l.trim()||/^\s*\*\s*\*\s*\*/.test(l); })&&L.filter(function(l){ return l.trim(); }).length>12;
+}
+// </barlag>
+
 function setPoetVisFilter(mode){
   poetVisFilter=mode;
   ['all','visible','hidden'].forEach(m=>{
@@ -1097,16 +1443,7 @@ function setPoetVisFilter(mode){
 }
 function isPoetHidden(p){ return !!(p && p.hidden); }
 // ----- GÖZLEG REŽIMI / SORTIROWKA / FILTR -----
-function setSearchMode(m){
-  searchMode=m;
-  document.getElementById('sm_poets').classList.toggle('on',m==='poets');
-  document.getElementById('sm_poems').classList.toggle('on',m==='poems');
-  document.getElementById('poetTools').style.display = m==='poets' ? 'block' : 'none';
-  const s=document.getElementById('poetSearch');
-  s.placeholder = m==='poets' ? 'Şahyr gözle…' : 'Söz ýa setir ýazyň — ähli goşgularda gözlener…';
-  s.focus();
-  renderPoets();
-}
+
 function setPoetSort(m){
   poetSortMode=m;
   ['era','year','abc'].forEach(function(x){ document.getElementById('so_'+x).classList.toggle('on',x===m); });
@@ -1118,10 +1455,9 @@ function setEraFilter(v){
   renderPoets();
 }
 function onSearchInput(){
-  if(searchMode==='poems'){
-    clearTimeout(searchTimer);
-    searchTimer=setTimeout(renderPoets,300);
-  } else renderPoets();
+  renderPoets();
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(renderPoemHits,250);
 }
 function poetRowHtml(p,q){
   const hid=isPoetHidden(p);
@@ -1132,7 +1468,6 @@ function poetRowHtml(p,q){
     '</div>'+(hid?'<span class="hid-tag">Gizlenen</span>':'')+'<span class="pc">'+(p.poemCount||0)+'</span></div>';
 }
 function renderPoets(){
-  if(searchMode==='poems'){ renderPoemSearch(); return; }
   const q=document.getElementById('poetSearch').value.trim();
   let filt=poets.filter(function(p){ return p.fullName.toLowerCase().includes(q.toLowerCase()); });
   if(eraFilter!=='all') filt=filt.filter(function(p){ return (p.category||'')===eraFilter; });
@@ -1167,17 +1502,18 @@ function renderPoets(){
 }
 
 // ----- ÄHLI GOŞGULARDA GÖZLEG -----
-async function ensurePoemCache(){
+async function ensurePoemCache(onStep){
   const missing=poets.filter(function(p){ return !poemsCache[p.id]; });
-  if(!missing.length) return;
-  const list=document.getElementById('poetList');
-  let done=0;
-  for(const p of missing){
-    list.innerHTML='<div class="hint" style="padding:34px 10px;"><div class="spin" style="margin:0 auto 12px;"></div>Goşgular ýüklenýär… '+done+' / '+missing.length+'<br><span style="font-size:11.5px;">Diňe ilkinji gezek — soň gözleg dessine işlär</span></div>';
-    try{ poemsCache[p.id]=await api('?action=poems&poetId='+encodeURIComponent(p.id)); }
-    catch(e){ poemsCache[p.id]=[]; }
-    done++;
-  }
+  let next=0, done=0, failed=0;
+  await Promise.all([0,1,2,3].map(async function(){
+    while(next<missing.length){
+      const p=missing[next++];
+      try{ poemsCache[p.id]=await api('?action=poems&poetId='+encodeURIComponent(p.id)); }
+      catch(e){ failed++; }
+      onStep(++done,missing.length);
+    }
+  }));
+  return failed;
 }
 function snippetOf(text,q){
   const plain=stripMk(text);
@@ -1187,38 +1523,40 @@ function snippetOf(text,q){
   const s=(from>0?'…':'')+plain.slice(from,to)+(to<plain.length?'…':'');
   return hl(s.replace(/\n+/g,' · '),q);
 }
-async function renderPoemSearch(){
-  const list=document.getElementById('poetList');
-  const cnt=document.getElementById('resCount');
+/// Şahyr sanawynyň aşagynda — goşgularyň adyndan we tekstinden gözleg.
+async function renderPoemHits(load){
+  const box=document.getElementById('poemHits');
   const q=document.getElementById('poetSearch').value.trim();
-  if(q.length<2){
-    cnt.textContent='';
-    list.innerHTML='<div class="hint" style="padding:34px 14px;">Azyndan 2 harp ýazyň.<br><span style="font-size:12px;">Ähli şahyrlaryň goşgularynyň ady we teksti boýunça gözlener.</span></div>';
-    return;
+  const same=function(){ return document.getElementById('poetSearch').value.trim()===q; };
+  if(q.length<2){ box.innerHTML=''; return; }
+  if(poets.some(function(p){ return !poemsCache[p.id]; })){
+    if(load!==true){
+      box.innerHTML='<button class="btn btn-outline full" onclick="renderPoemHits(true)">Goşgularyň içinde gözle</button>';
+      return;
+    }
+    const failed=await ensurePoemCache(function(d,n){ if(same()) box.innerHTML='<div class="res-count">Goşgular ýüklenýär… '+d+' / '+n+' (diňe birinji gezek)</div>'; });
+    if(failed) toast(failed+' şahyryň goşgulary okalmady','err');
+    if(!same()){ renderPoemHits(); return; }
   }
-  await ensurePoemCache();
-  if(document.getElementById('poetSearch').value.trim()!==q) return; // gözleg üýtgän bolsa köne netijäni görkezme
-  const lq=q.toLowerCase(); const res=[];
+  const lq=q.toLowerCase(), res=[];
   outer:
   for(const p of poets){
     for(const pm of (poemsCache[p.id]||[])){
-      const inTitle=stripMk(pm.title||'').toLowerCase().includes(lq);
       const inText=stripMk(pm.text||'').toLowerCase().includes(lq);
-      if(inTitle||inText){
+      if(inText||stripMk(pm.title||'').toLowerCase().includes(lq)){
         res.push({p:p,pm:pm,inText:inText});
         if(res.length>=120) break outer;
       }
     }
   }
-  cnt.textContent=res.length ? (res.length+' goşgy tapyldy'+(res.length>=120?' (ilkinji 120-si)':'')) : '';
-  if(!res.length){ list.innerHTML='<p style="color:var(--ink-soft);font-size:13px;padding:10px;">«'+esc(q)+'» boýunça hiç zat tapylmady</p>'; return; }
-  list.innerHTML=res.map(function(r){
-    return '<div class="gs-item" onclick="openFromSearch(\''+r.p.id+'\',\''+r.pm.id+'\')">'+
-      '<div class="gt">'+hl(stripMk(r.pm.title),q)+'</div>'+
-      '<div class="gp">'+esc(r.p.fullName)+'</div>'+
-      (r.inText?'<div class="gx">'+snippetOf(r.pm.text,q)+'</div>':'')+
-    '</div>';
-  }).join('');
+  box.innerHTML='<div class="era-h">Goşgular'+(res.length?' · '+res.length+(res.length>=120?'+':''):'')+'</div>'+
+    (res.length?res.map(function(r){
+      return '<div class="gs-item" onclick="openFromSearch(\''+r.p.id+'\',\''+r.pm.id+'\')">'+
+        '<div class="gt">'+hl(poemName(r.pm),q)+'</div>'+
+        '<div class="gp">'+esc(r.p.fullName)+'</div>'+
+        (r.inText?'<div class="gx">'+snippetOf(r.pm.text,q)+'</div>':'')+
+      '</div>';
+    }).join(''):'<div class="res-count">Goşgy tapylmady</div>');
 }
 async function openFromSearch(poetId,poemId){
   await selectPoet(poetId);
@@ -1227,8 +1565,10 @@ async function openFromSearch(poetId,poemId){
 
 async function selectPoet(id){
   curPoetId=id; poemQuery='';
-  if(searchMode==='poets') renderPoets();
+  renderPoets();
+  navGuard();
   document.body.classList.add('detail-open');
+  if(window.innerWidth<=780) window.scrollTo(0,0);
   const poet=poets.find(function(p){ return p.id===id; });
   const main=document.getElementById('poetMain');
   main.innerHTML='<div class="loader"><div class="spin"></div></div>';
@@ -1247,28 +1587,29 @@ function renderPoetMain(poet){
   if(hid){
     html+='<div class="hint" style="margin-bottom:12px;border:1px solid #E6DBC7;background:#FBF6EC;color:#6E521C;">Bu şahyr programmada <b>gizlenen</b>. Maglumaty Diskde saklanýar — «Görkez» + «Neşir et» bilen ýene açylýar.</div>';
   }
-  html+='<div class="card poet-hero">'+
+  html+='<div id="poetBanner">'+poetBanner(poet.id)+'</div>';
+  html+='<div class="card poet-hero" style="overflow:visible;">'+
     '<div class="big-av" id="heroAv">'+initial(poet.fullName)+'</div>'+
     '<div style="flex:1;min-width:0;">'+
       '<h2 class="serif">'+esc(poet.fullName)+(hid?' <span class="hid-tag">Gizlenen</span>':'')+'</h2>'+
       '<div class="yrs">'+esc(poet.lifeYears||'')+'</div>'+
       '<div class="bio">'+esc(poet.bio||'')+'</div>'+
     '</div>'+
-    '<div class="acts">'+
-      '<button class="btn btn-ok btn-sm" onclick="doPublishPoet(\''+poet.id+'\')">Neşir et</button>'+
-      '<button class="btn btn-outline btn-sm" onclick="togglePoetHidden(\''+poet.id+'\')">'+(hid?'Görkez':'Gizle')+'</button>'+
-      '<button class="btn btn-outline btn-sm" onclick="openPoetEditor(\''+poet.id+'\')">Üýtget</button>'+
-      '<button class="btn btn-danger btn-sm" onclick="deletePoetById(\''+poet.id+'\')">'+(canDelPoet?'Poz':'Poz teklip')+'</button>'+
-    '</div></div>';
+    (isCorrector()
+      ? '<button class="btn btn-outline btn-sm" onclick="openPoetEditor(\''+poet.id+'\')">Düzet</button>'
+      : '<details class="menu"><summary aria-label="Şahyr bilen başga işler">⋯</summary><div class="pop" onclick="this.parentNode.open=false">'+
+        '<button onclick="openPoetEditor(\''+poet.id+'\')">Maglumatyny üýtget</button>'+
+        '<button onclick="togglePoetHidden(\''+poet.id+'\')">'+(hid?'Programmada görkez':'Programmada gizle')+'</button>'+
+        '<button class="red" onclick="deletePoetById(\''+poet.id+'\')">'+(canDelPoet?'Şahyry poz':'Pozmagy teklip et')+'</button>'+
+      '</div></details>')+
+    '</div>';
+  html+='<div class="poet-acts no-corr"><button class="btn btn-gold" onclick="openPoemEditor(null)">+ Goşgy goş</button>'+
+    '<button class="btn btn-outline" onclick="openBulk()">Köp goşgy / Word</button></div>';
   html+='<div class="list-head"><h3>Goşgular · '+curPoems.length+'</h3>'+
-    '<div class="tools">'+
-      '<select class="sort-sel" onchange="changeSort(this.value)">'+
-        '<option value="old"'+(poemSort==='old'?' selected':'')+'>Köneden täzä</option>'+
-        '<option value="new"'+(poemSort==='new'?' selected':'')+'>Täzeden könä</option>'+
-      '</select>'+
-      '<button class="btn btn-gold btn-sm" onclick="openPoemEditor(null)">+ Täze goşgy</button>'+
-      '<button class="btn btn-outline btn-sm" onclick="openBulk()">+ Köp goşgy</button>'+
-    '</div></div>';
+    '<select class="sort-sel" aria-label="Tertip" onchange="changeSort(this.value)">'+
+      '<option value="old"'+(poemSort==='old'?' selected':'')+'>Köneden täzä</option>'+
+      '<option value="new"'+(poemSort==='new'?' selected':'')+'>Täzeden könä</option>'+
+    '</select>'+(curPoems.length>1?'<button class="btn btn-outline btn-sm no-corr" onclick="startOrder()">Tertibini üýtget</button>':'')+'</div>';
   if(curPoems.length>0){
     html+='<input class="search-box" id="poemSearch" placeholder="Şu şahyryň goşgularynda gözle… (ady we teksti)" value="'+esc(poemQuery).replace(/"/g,'&quot;')+'" oninput="onPoemQuery(this)">';
   }
@@ -1283,10 +1624,10 @@ function renderPoetMain(poet){
     found.forEach(function(pm){
       const sn=snippetOf(pm.text,q);
       html+='<div class="poem-item" onclick="openPoemEditor(\''+pm.id+'\')">'+
-        '<div class="pt">'+hl(stripMk(pm.title),q)+'</div>'+
-        '<div class="pe">'+(sn||esc(stripMk(pm.text).slice(0,130)))+'</div></div>';
+        '<div class="pt">'+hl(poemName(pm),q)+'</div>'+
+        '<div class="pe">'+(sn||esc(listPreview(pm.text)))+'</div></div>';
     });
-  } else if(curPoems.length===0){ html+='<div class="hint">Bu şahyryň entek goşgusy ýok — «+ Täze goşgy» ýa «+ Köp goşgy» bilen goşup bilersiňiz</div>'; }
+  } else if(curPoems.length===0){ html+='<div class="hint">'+(isCorrector()?'Bu şahyryň entek goşgusy ýok':'Bu şahyryň entek goşgusy ýok — ýokardaky düwme bilen goşup bilersiňiz')+'</div>'; }
   else{
     const sorted=curPoems.slice().sort(function(a,b){ return poemSort==='old' ? (a.sortOrder||0)-(b.sortOrder||0) : (b.sortOrder||0)-(a.sortOrder||0); });
     let activeSec=null;
@@ -1299,8 +1640,8 @@ function renderPoetMain(poet){
         html+='<div class="era-h">'+esc(activeSec)+'</div>';
       }
       html+='<div class="poem-item" onclick="openPoemEditor(\''+pm.id+'\')">'+
-        '<div class="pt">'+esc(stripMk(pm.title))+'</div>'+
-        '<div class="pe">'+esc(stripMk(pm.text).slice(0,130))+'</div></div>';
+        '<div class="pt">'+esc(poemName(pm))+'</div>'+
+        '<div class="pe">'+esc(listPreview(pm.text))+'</div></div>';
     });
   }
   document.getElementById('poetMain').innerHTML=html;
@@ -1326,7 +1667,7 @@ async function togglePoetHidden(id){
     const updated=r.poet||Object.assign({}, poet, { hidden: next });
     const i=poets.findIndex(p=>p.id===id);
     if(i>=0) poets[i]=Object.assign({}, poets[i], updated, { hidden: next });
-    markChanged();
+    markChanged(id);
     toast(next?'Şahyr gizlendi — Neşir et':'Şahyr görkezildi — Neşir et','ok');
     renderPoets();
     if(curPoetId===id) renderPoetMain(poets.find(p=>p.id===id));
@@ -1341,42 +1682,42 @@ function goHome(){
 
 function backToList(){ document.body.classList.remove('detail-open'); curPoetId=null; renderPoets(); }
 
-let hasChanges = false; // üýtgeşme barmy (neşir edilmedik)
+// Neşir edilmedik üýtgeşmesi bar şahyrlar: id → ady
+let pendingPubs = {};
 
 function renderDashboard(){
-  const el=document.getElementById('dashBar');
-  if(!el || !me) return;
-  const totalPoets=poets.length;
-  const totalPoems=poets.reduce((s,p)=>s+(p.poemCount||0),0);
-
-  const needsPublish = hasChanges;
-
-  let pubHtml = '';
-  if(lastPublished){
-    pubHtml = needsPublish
-      ? '<div class="dash-pub"><span class="stale">Neşir edilmedik üýtgeşmeler bar</span><br>Soňky: '+fmtTime(lastPublished)+'</div>'
-      : '<div class="dash-pub"><b>✓ Güncel</b><br>Soňky: '+fmtTime(lastPublished)+'</div>';
-  }
-
-  let migrateBtn = '';
-  if(me.role==='admin' && needsMigration){
-    migrateBtn = '<button class="btn btn-sm" onclick="doMigrate()" style="background:#2563EB;color:#fff;">⚡ Migrasiýa</button>';
-  }
-
-  let publishBtn = '';
-  if(!needsMigration){
-    publishBtn = '<button class="btn-publish" onclick="doPublish()"'+(needsPublish?'':' disabled')+'>📤 Ähli neşir et</button>';
-  }
-
-  el.innerHTML =
-    '<div class="dash-stats">'+
-      '<div class="dash-stat"><span class="dn">'+totalPoets+'</span><span class="dl">şahyr</span></div>'+
-      '<div class="dash-stat"><span class="dn">'+totalPoems.toLocaleString()+'</span><span class="dl">goşgy</span></div>'+
-    '</div>'+
-    pubHtml + migrateBtn + publishBtn;
+  if(!me) return;
+  const total=poets.reduce((n,p)=>n+(p.poemCount||0),0);
+  const admin=me.role==='admin';
+  const pend=Object.keys(pendingPubs), n=pend.length;
+  document.getElementById('dashBar').innerHTML=
+    '<div class="home-top"><span>'+poets.length+' şahyr, '+total.toLocaleString('ru-RU')+' goşgy</span></div>'+
+    (n&&!isCorrector()?'<button class="chg" onclick="switchTab(\'send\')">'+n+' şahyrda üýtgeşme bar. Okyjylara ýetir ›</button>':'');
+  document.getElementById('sendBox').innerHTML=
+    (admin&&needsMigration?'<button class="btn btn-outline full" style="margin-bottom:14px;" onclick="doMigrate()">Migrasiýa</button>':'')+
+    '<p><b style="color:#27500A;">'+(n?n+' şahyrda neşir edilmedik üýtgeşme bar.':'✓ Hemme üýtgeşme neşir edilen.')+'</b>'+(lastPublished?'<br>Soňky neşir: '+fmtTime(lastPublished):'')+'</p>'+
+    '<button class="btn btn-gold new-poem" id="deliverBtn" onclick="doDeliver()">'+(n>1?'Hemmesini neşir et':'Neşir et')+(admin?' we faýly taýýarla':'')+'</button>'+
+    (n?'<div class="pub-list"><div class="pub-h">Haýsy şahyrlar</div>'+pend.map(function(id){
+        const here=poets.some(function(p){ return p.id===id; });
+        return '<div class="pub-row"><span>'+esc(pendingPubs[id])+(here?'':' <i>(pozulan)</i>')+'</span>'+
+          (here&&n>1?'<button class="btn btn-outline btn-sm" onclick="doPublishPoet(\''+id+'\')">Diňe şuny</button>':'')+'</div>';
+      }).join('')+'</div>'
+     :'')+
+    (admin?'<p>Internetli okyjylar täzeligi programmadan alýar. Internetsizlere şu faýly Telegram ýa IMO bilen iberýärsiň.</p>'+
+      '<button class="btn btn-outline full" onclick="openShare()">Diňe faýly al</button>':'');
+}
+async function doDeliver(){
+  const btn=document.getElementById('deliverBtn');
+  btn.disabled=true; btn.textContent='Neşir edilýär…';
+  const ok=await doPublish();
+  renderDashboard();
+  if(ok&&me.role==='admin') openShare();
 }
 
-function markChanged(){ hasChanges=true; renderDashboard(); }
+function markChanged(id,name){
+  if(id){ const p=poets.find(function(x){ return x.id===id; }); pendingPubs[id]=(p&&p.fullName)||name||id; }
+  renderDashboard();
+}
 
 function renderWelcome(){ renderDashboard(); }
 
@@ -1392,30 +1733,37 @@ async function doMigrate(){
 }
 
 async function doPublish(){
-  if(!await askConfirm('Üýtgedilen ähli şahyrlar programma çykarylsynmy?',{okText:'Hawa, neşir et',icon:'📤'})) return;
-  toast('Neşir edilýär...');
   try{
     const r=await api('?action=publish','POST',{});
     toast('Neşir edildi! v'+r.version,'ok');
     catalogVersion=r.version;
     lastPublished=new Date().toISOString();
-    hasChanges=false;
-    renderDashboard();
-  }catch(e){ toast(e.message,'err'); }
+    pendingPubs={};
+    refreshPoetBanner();
+    return true;
+  }catch(e){ toast(e.message,'err'); return false; }
 }
 
 async function doPublishPoet(poetId){
   const poet=poets.find(p=>p.id===poetId);
   const name=poet?poet.fullName:'Şu şahyr';
-  if(!await askConfirm('«'+esc(name)+'» üçin üýtgeşmeler programma çykarylsynmy?',{okText:'Hawa, neşir et',icon:'📤'})) return;
+  document.querySelectorAll('.pub-row button,#pubPoetBtn').forEach(function(b){ b.disabled=true; });
   toast('Neşir edilýär...');
   try{
     const r=await api('?action=publishPoet','POST',{ poetId:poetId });
-    toast((r.fullName||name)+' neşir edildi · '+(r.poemCount||0)+' goşgy','ok');
     lastPublished=new Date().toISOString();
-    hasChanges=false;
-    renderDashboard();
+    delete pendingPubs[poetId];   // diňe şu şahyr — galanlary garaşyp dur
+    const left=Object.keys(pendingPubs).length;
+    toast((r.fullName||name)+' neşir edildi'+(left?' · ýene '+left+' şahyr galdy':''),'ok');
   }catch(e){ toast(e.message,'err'); }
+  renderDashboard(); refreshPoetBanner();
+}
+function poetBanner(id){
+  return pendingPubs[id]&&!isCorrector()
+    ?'<button class="chg" id="pubPoetBtn" onclick="doPublishPoet(\''+id+'\')">Neşir edilmedik üýtgeşme bar. Diňe şu şahyry neşir et ›</button>':'';
+}
+function refreshPoetBanner(){
+  const b=document.getElementById('poetBanner'); if(b&&curPoetId) b.innerHTML=poetBanner(curPoetId);
 }
 
 async function loadNoticeForm(){
@@ -1770,6 +2118,62 @@ async function doMakeBackup(){
     loadBackups();
   }catch(e){ toast(e.message,'err'); }
 }
+// ----- GOŞGULARYŇ TERTIBI -----
+// Her goşgynyň degişli bölümi (`sec`) özi bilen ýöreýär. Bölüm çäginden
+// geçilende ilki diňe bölümi çalşylýar — bölüm hiç wagt ikä bölünmeýär.
+let ordList=[], ordDirty=false;
+function startOrder(){
+  let sec='';
+  ordList=curPoems.slice().sort(function(a,b){ return (a.sortOrder||0)-(b.sortOrder||0); }).map(function(pm){
+    if(pm.section!=null) sec=String(pm.section).trim();
+    return { id:pm.id, sec:sec, name:poemName(pm) };
+  });
+  ordDirty=false; renderOrder(); window.scrollTo(0,0);
+}
+function renderOrder(){
+  let sec='';
+  document.getElementById('poetMain').innerHTML='<div class="ord-bar"><b>Tertip</b><button class="btn btn-gold btn-sm" id="ordSave" onclick="saveOrder()">Ýatda sakla</button><button class="btn btn-outline btn-sm" onclick="cancelOrder()">Ýatyr</button></div>'+
+    '<p class="view-note">↑ ↓ bilen süýşür. Uzaga geçirmek üçin öňündäki belgini üýtget.</p>'+
+    ordList.map(function(o,i){
+      const h=o.sec!==sec?'<div class="era-h">'+(esc(o.sec)||'Bölümsiz')+'</div>':''; sec=o.sec;
+      return h+'<div class="ord-row" id="ord_'+i+'"><input type="number" inputmode="numeric" min="1" max="'+ordList.length+'" value="'+(i+1)+'" aria-label="Ýeri" onchange="orderTo('+i+',this.value)"><span>'+esc(o.name)+'</span>'+
+        '<button aria-label="Ýokaryk"'+(i===0&&!o.sec?' disabled':'')+' onclick="orderMove('+i+',-1)">↑</button><button aria-label="Aşak"'+(i===ordList.length-1?' disabled':'')+' onclick="orderMove('+i+',1)">↓</button></div>';
+    }).join('');
+}
+function orderShow(from,to){
+  const top=document.getElementById('ord_'+from).getBoundingClientRect().top;
+  ordDirty=true; renderOrder();
+  const el=document.getElementById('ord_'+to); el.classList.add('moved');
+  // Barmagyň aşagynda şol bir goşgy galsyn.
+  window.scrollBy(0, el.getBoundingClientRect().top-top);
+}
+function orderMove(i,d){
+  const j=i+d, o=ordList[i], n=ordList[j];
+  if(i===0&&d<0){ if(o.sec){ o.sec=''; orderShow(i,i); } return; }
+  if(!n) return;
+  if(n.sec!==o.sec){ o.sec=n.sec; orderShow(i,i); return; }
+  ordList[i]=n; ordList[j]=o; orderShow(i,j);
+}
+function orderTo(i,v){
+  const j=Math.min(ordList.length,Math.max(1,parseInt(v,10)||i+1))-1;
+  if(j===i){ renderOrder(); return; }
+  const sec=ordList[j].sec, o=ordList.splice(i,1)[0];
+  o.sec=sec; ordList.splice(j,0,o); ordDirty=true; renderOrder();
+  const el=document.getElementById('ord_'+j); el.classList.add('moved'); el.scrollIntoView({block:'center'});
+}
+async function cancelOrder(){
+  if(ordDirty&&!await askConfirm('Täze tertip ýatda saklanmasynmy?',{okText:'Hawa, ýatyr'})) return;
+  renderPoetMain(poets.find(function(p){ return p.id===curPoetId; }));
+}
+async function saveOrder(){
+  const b=document.getElementById('ordSave'), id=curPoetId; b.disabled=true;
+  try{
+    await api('?action=reorderPoems','POST',{ poetId:id, order:ordList.map(function(o){ return { id:o.id, section:o.sec||null }; }) });
+    poemSort='old'; ordDirty=false;
+    await refreshPoets(); markChanged(id); await selectPoet(id);
+    toast('Täze tertip saklandy','ok');
+  }catch(e){ b.disabled=false; toast(e.message,'err'); }
+}
 function changeSort(v){ poemSort=v; const poet=poets.find(p=>p.id===curPoetId); if(poet) renderPoetMain(poet); }
 
 // ----- POEM EDITOR -----
@@ -1783,13 +2187,16 @@ function setEdTab(showPv){
   if(showPv) updatePoemPreview();
 }
 function setSectionMode(m,silent){
+  // Korrektor razdeli üýtgedip bilmeýär — diňe bar adyň ýalňyşyny düzedýär.
+  // (silent=true — goşgy açylanda programmanyň özi çagyrýar, oňa rugsat.)
+  if(!silent && isCorrector() && m!=='keep') return;
   sectionMode=m;
   ['keep','new','none'].forEach(function(x){ document.getElementById('secm_'+x).classList.toggle('on',x===m); });
   document.getElementById('secInputWrap').classList.toggle('show',m==='new');
   const hints={
-    keep:'Goşgy öňünden gelýän razdelde galar (razdel ýok bolsa — umumy sanawda).',
+    keep:'Goşgy öňünden gelýän bölümde galar.',
     new:'Şu goşgudan täze bölüm başlar. Şol bölümdäki indiki goşgulara gaýtadan ýazmak hökman däl.',
-    none:'Şu goşgudan başlap razdel ýatyrylar — indiki goşgular sözbaşysyz, umumy sanawda durar.'
+    none:'Şu goşgudan başlap bölüm ýatyrlar, indiki goşgular umumy sanawda durar.'
   };
   document.getElementById('secHint').textContent=hints[m];
   if(!silent){
@@ -1830,6 +2237,7 @@ function restoreDraft(){
   document.getElementById('poemSection').value=d.sectionVal||'';
   setSectionMode(d.sectionMode||'keep',true);
   document.getElementById('poemText').value=d.text||'';
+  richLoad();
   document.getElementById('draftBar').classList.remove('show');
   edDirty=true;
   updatePoemPreview();
@@ -1839,36 +2247,376 @@ function dropDraft(){ clearDraft(); document.getElementById('draftBar').classLis
 
 // ----- Janly öňsyn -----
 function mkToHtml(srcText){
-  const lines=String(srcText||'').split('\n');
   const out=[]; let stanza=[];
   function flush(){ if(stanza.length){ out.push('<div class="pv-st">'+stanza.join('<br>')+'</div>'); stanza=[]; } }
-  for(const ln of lines){
-    const t=ln.trim();
-    if(t===''){ flush(); continue; }
-    if(t==='***'){ flush(); out.push('<div class="pv-div">✳ ✳ ✳</div>'); continue; }
-    let quote=false, s=ln;
-    if(/^>\s?/.test(t)){ quote=true; s=t.replace(/^>\s?/,''); }
-    let h=esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
-    stanza.push(quote?'<span class="pv-q">'+h+'</span>':h);
+  for(const raw of String(srcText||'').split('\n')){
+    const l=mkParseLine(raw);
+    if(l.sep){ flush(); out.push('<div class="pv-div">✳ ✳ ✳</div>'); continue; }
+    if(!raw.trim()){ flush(); continue; }
+    const h=mkRuns(l);
+    stanza.push(l.q?'<span class="pv-q">'+h+'</span>':h);
   }
   flush();
   return out.join('');
 }
-function updatePoemPreview(){
+
+// ═══════════════ GOŞGY REDAKTORY (Word ýaly) ═══════════════
+// Ekranda ýogyn/italik/sitata taýýar görnüşinde durýar, `#poemText` bolsa
+// programmanyň okaýan belgili tekstini saklaýar (`**`, `*`, `>`, `***`).
+// Düzgün `lib/utils/poem_text_markup.dart` bilen birmeňzeş: setirme-setir
+// okalýar, ýogyn bilen italik bir wagtda bolmaýar. Degilmedik setir
+// `data-raw`-dan harpma-harp yzyna gaýdýar — köne goşgular bozulmaýar.
+const MK_SEP=/^(?:\*{3,}|(?:\*\s+){2,}\*)$/;
+function mkParseLine(raw){
+  if(MK_SEP.test(raw.trim())) return { sep:true, raw:raw, q:false, t:'', m:[] };
+  const qm=/^\s*>\s?(.*)$/.exec(raw);
+  const s=qm?qm[1]:raw;
+  let t='', i=0; const m=[];
+  function add(str,mark){ t+=str; for(let k=0;k<str.length;k++) m.push(mark); }
+  while(i<s.length){
+    if(s.startsWith('**',i)){
+      const e=s.indexOf('**',i+2);
+      if(e<0){ add(s.slice(i),0); break; }
+      add(s.slice(i+2,e),1); i=e+2;
+    } else if(s[i]==='*'){
+      const e=s.indexOf('*',i+1);
+      if(e<0){ add(s.slice(i),0); break; }
+      add(s.slice(i+1,e),2); i=e+1;
+    } else {
+      const e=s.indexOf('*',i), to=e<0?s.length:e;
+      add(s.slice(i,to),0); i=to;
+    }
+  }
+  return { sep:false, raw:raw, q:!!qm, t:t, m:m };
+}
+function mkSpans(l){
+  const out=[];
+  for(let i=0;i<l.t.length;){
+    let j=i+1; while(j<l.t.length&&l.m[j]===l.m[i]) j++;
+    out.push([l.t.slice(i,j),l.m[i]]); i=j;
+  }
+  return out;
+}
+function mkRuns(l){ return mkSpans(l).map(([t,m])=>m===1?'<b>'+esc(t)+'</b>':m===2?'<i>'+esc(t)+'</i>':esc(t)).join(''); }
+function mkLineText(l){
+  if(l.sep) return l.raw||'***';
+  if(l.raw!=null){
+    const o=mkParseLine(l.raw);
+    if(!o.sep&&o.q===l.q&&o.t===l.t&&o.m.every((x,i)=>x===l.m[i])) return l.raw;
+  }
+  // Boşluk belginiň daşynda galýar: «**söz** », «** söz**» däl.
+  const s=mkSpans(l).map(([t,m])=>{
+    if(!m||!t.trim()) return t;
+    const c=m===1?'**':'*', p=/^(\s*)([\s\S]*?)(\s*)$/.exec(t);
+    return p[1]+c+p[2]+c+p[3];
+  }).join('');
+  return l.q&&s.trim()?'> '+s:s;
+}
+
+const rich=document.getElementById('poemRich');
+let richPast=[], richNext=[], richAt=0, richSel=null;
+function richRender(lines){
+  rich.innerHTML=lines.map(l=>l.sep
+    ? '<div class="sep" contenteditable="false">✳ ✳ ✳</div>'
+    : '<div class="ln'+(l.q?' q':'')+'">'+(mkRuns(l)||'<br>')+'</div>').join('');
+  lines.forEach((l,i)=>{ if(l.raw!=null) rich.children[i].dataset.raw=l.raw; });
+  rich.classList.toggle('empty',lines.length===1&&!lines[0].sep&&!lines[0].t&&!lines[0].q);
+}
+/// Ekrandaky ýagdaýy okaýar. `points` — kursoryň DOM ýeri, setir/harp ýerine öwrülýär.
+function richRead(points){
+  const lines=[]; let cur=null;
+  const start=c=>{ cur={ sep:false, raw:c.raw, q:c.q, t:'', m:[] }; lines.push(cur); };
+  const hit=(n,o,extra)=>(points||[]).forEach(p=>{ if(p.n===n&&(extra==null?p.o===o:true)&&p.line==null){ p.line=cur?lines.length-1:lines.length; p.off=(cur?cur.t.length:0)+(extra||0); } });
+  const lastIn=(n,top)=>{ for(;n&&n!==top;n=n.parentNode) if(n.nextSibling) return false; return true; };
+  function walk(n,mark,c){
+    if(n.nodeType===3){
+      if(!cur) start(c);
+      (points||[]).forEach(p=>{ if(p.n===n&&p.line==null){
+        const before=n.data.slice(0,p.o).split('\n');
+        p.line=lines.length-1+before.length-1;
+        p.off=(before.length>1?0:cur.t.length)+before[before.length-1].length;
+      }});
+      n.data.split('\n').forEach((s,i)=>{ if(i) start({ q:c.q, raw:null }); cur.t+=s; for(let k=0;k<s.length;k++) cur.m.push(mark); });
+      return;
+    }
+    if(n.nodeType!==1) return;
+    if(n.classList.contains('sep')){ lines.push({ sep:true, raw:n.dataset.raw||'***', q:false, t:'', m:[] }); cur=null; (points||[]).forEach(p=>{ if(n.contains(p.n)&&p.line==null){ p.line=lines.length-1; p.off=0; } }); return; }
+    if(n.tagName==='BR'){
+      if(!cur) start(c);
+      else if(!lastIn(n,c.el)) start({ q:c.q, raw:null });
+      return;
+    }
+    const block=n!==rich&&/^(DIV|P|LI|H[1-6]|BLOCKQUOTE)$/.test(n.tagName);
+    let ctx=c;
+    if(block){ ctx={ q:n.classList.contains('q')||c.q, raw:n.dataset.raw==null?null:n.dataset.raw, el:n }; cur=null; start(ctx); }
+    const mk=/^(B|STRONG)$/.test(n.tagName)?1:/^(I|EM)$/.test(n.tagName)?2:mark;
+    n.childNodes.forEach((k,i)=>{ hit(n,i); walk(k,mk,ctx); });
+    hit(n,n.childNodes.length);
+    if(block) cur=null;
+  }
+  walk(rich,0,{ q:false, raw:null, el:rich });
+  if(!lines.length) lines.push({ sep:false, raw:null, q:false, t:'', m:[] });
+  (points||[]).forEach(p=>{ if(p.line==null||p.line>=lines.length){ p.line=lines.length-1; p.off=lines[p.line].t.length; } p.off=Math.min(p.off,lines[p.line].t.length); });
+  return lines;
+}
+function richState(){
+  const s=getSelection();
+  if(!s.rangeCount||!rich.contains(s.getRangeAt(0).commonAncestorContainer)){
+    const lines=richRead();
+    const e=lines.length-1, z=richSel||{ a:{ line:e, off:lines[e].t.length }, b:{ line:e, off:lines[e].t.length } };
+    const fit=p=>{ const l=Math.min(p.line,e); return { line:l, off:Math.min(p.off,lines[l].t.length) }; };
+    return { lines:lines, a:fit(z.a), b:fit(z.b) };
+  }
+  const g=s.getRangeAt(0), a={ n:g.startContainer, o:g.startOffset }, b={ n:g.endContainer, o:g.endOffset };
+  const lines=richRead([a,b]);
+  return { lines:lines, a:{ line:a.line, off:a.off }, b:{ line:b.line, off:b.off } };
+}
+function richPlace(a,b){
+  function at(p){
+    const el=rich.children[Math.min(p.line,rich.children.length-1)];
+    if(el.classList.contains('sep')) return [rich,Math.min(p.line,rich.children.length-1)+1];
+    let left=p.off; const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+    for(let n=w.nextNode();n;n=w.nextNode()){ if(left<=n.data.length) return [n,left]; left-=n.data.length; }
+    return [el,0];
+  }
+  rich.focus({ preventScroll:true });
+  const x=at(a), y=at(b);
+  getSelection().setBaseAndExtent(x[0],x[1],y[0],y[1]);
+  richSel={ a:a, b:b };
+}
+const richText=lines=>lines.map(mkLineText).join('\n');
+function richKeep(force){
+  const ta=document.getElementById('poemText'), now=Date.now();
+  if(force||now-richAt>700||!richPast.length){
+    if(!richPast.length||richPast[richPast.length-1].v!==ta.value){ richPast.push({ v:ta.value, sel:richSel }); if(richPast.length>200) richPast.shift(); }
+  }
+  richAt=force?0:now; richNext=[];
+}
+function richCommit(lines,a,b){
+  richKeep(true);
+  document.getElementById('poemText').value=richText(lines);
+  richRender(lines); richPlace(a,b); edChanged(); richButtons();
+}
+/// Belgili tekstden ekrany gurýar. Gabat gelmese ýönekeý meýdan açylýar —
+/// goşgynyň ýekeje harpy hem ýitmeli däl.
+function richLoad(keepPast){
+  const v=document.getElementById('poemText').value;
+  richRender(v.split('\n').map(mkParseLine));
+  document.getElementById('poemTextWrap').classList.toggle('plain-mode',richText(richRead())!==v);
+  richSel=null;
+  if(!keepPast){ richPast=[]; richNext=[]; richAt=0; }
+  richButtons();
+}
+/// Saýlanan setirler. Saýlaw indiki setiriň başynda gutarsa, ol setir girmeýär.
+function richSpan(st){
+  let z=st.b.line; if(z>st.a.line&&st.b.off===0) z--;
+  const out=[];
+  for(let i=st.a.line;i<=z;i++) if(!st.lines[i].sep) out.push([st.lines[i], i===st.a.line?st.a.off:0, i===st.b.line?st.b.off:st.lines[i].t.length]);
+  return out;
+}
+function richHas(span,mark){
+  let any=false;
+  for(const [l,x,y] of span) for(let i=x;i<y;i++) if(l.t[i].trim()){ any=true; if(l.m[i]!==mark) return false; }
+  return any;
+}
+function richMark(mark){
+  const st=richState(), one=st.a.line===st.b.line&&st.a.off===st.b.off;
+  if(one&&!st.lines[st.a.line].t){ // boş setir: indi ýazyljak tekst
+    richPlace(st.a,st.b); document.execCommand('styleWithCSS',false,false);
+    document.execCommand(mark===1?'bold':'italic'); richButtons(); return;
+  }
+  const span=one?[[st.lines[st.a.line],0,st.lines[st.a.line].t.length]]:richSpan(st);
+  const to=richHas(span,mark)?0:mark;
+  span.forEach(([l,x,y])=>{ for(let i=x;i<y;i++) l.m[i]=to; });
+  richCommit(st.lines,st.a,st.b);
+}
+function richQuote(){
+  const st=richState(), all=richSpan(st).map(x=>x[0]), full=all.filter(l=>l.t.trim());
+  const list=full.length?full:all;
+  const to=!(list.length&&list.every(l=>l.q));
+  list.forEach(l=>{ l.q=to; });
+  richCommit(st.lines,st.a,st.b);
+}
+function richSep(){
+  const st=richState(), i=st.b.line, l=st.lines[i], empty=!l.sep&&!l.t;
+  st.lines.splice(empty?i:i+1,empty?1:0,{ sep:true, raw:'***', q:false, t:'', m:[] });
+  const at=(empty?i:i+1)+1;
+  if(at>=st.lines.length||st.lines[at].sep) st.lines.splice(at,0,{ sep:false, raw:null, q:false, t:'', m:[] });
+  richCommit(st.lines,{ line:at, off:0 },{ line:at, off:0 });
+}
+function richStep(from,to){
+  const p=from.pop(); if(!p) return;
+  const ta=document.getElementById('poemText');
+  to.push({ v:ta.value, sel:richSel });
+  ta.value=p.v; richLoad(true); richAt=0;
+  const end={ line:rich.children.length-1, off:1e9 }, z=p.sel||{ a:end, b:end };
+  richPlace(z.a,z.b); edChanged(); richButtons();
+}
+function richUndo(){
+  const v=document.getElementById('poemText').value;
+  while(richPast.length&&richPast[richPast.length-1].v===v) richPast.pop();
+  richStep(richPast,richNext);
+}
+function richRedo(){ richStep(richNext,richPast); }
+function richInsert(text){
+  const st=richState(), A=st.lines[st.a.line], B=st.lines[st.b.line];
+  const cut=(l,x,y)=>({ sep:false, raw:null, q:l.q, t:l.t.slice(x,y), m:l.m.slice(x,y) });
+  const add=text.replace(/\r\n?/g,'\n').split('\n').map(mkParseLine);
+  const head=cut(A,0,st.a.off), tail=cut(B,st.b.off,B.t.length);
+  const first=add[0], last=add[add.length-1];
+  if(!first.sep&&(head.t||A.q)){ first.t=head.t+first.t; first.m=head.m.concat(first.m); first.q=head.q||first.q; first.raw=null; }
+  else if(first.sep&&head.t) add.unshift(head);
+  let end;
+  if(last.sep){ if(tail.t||true) add.push(tail); end=0; }
+  else { end=last.t.length; if(tail.t){ last.t+=tail.t; last.m=last.m.concat(tail.m); last.raw=null; } }
+  st.lines.splice(st.a.line,st.b.line-st.a.line+1,...add);
+  const p={ line:st.a.line+add.length-1, off:end };
+  richCommit(st.lines,p,p);
+}
+function richButtons(){
+  const set=(id,on)=>document.getElementById(id).setAttribute('aria-pressed',on?'true':'false');
+  if(!overlayOpen('poemOverlay')) return;
+  const st=richState(), one=st.a.line===st.b.line&&st.a.off===st.b.off, l=st.lines[st.a.line];
+  let b=false,i=false;
+  if(one&&!l.t){ try{ b=document.activeElement===rich&&document.queryCommandState('bold'); i=!l.q&&document.activeElement===rich&&document.queryCommandState('italic'); }catch(e){} }
+  else { const span=one?[[l,0,l.t.length]]:richSpan(st); b=richHas(span,1); i=richHas(span,2); }
+  const qs=richSpan(st).map(x=>x[0]).filter(x=>x.t.trim());
+  set('mkBold',b); set('mkItalic',i); set('mkQuote',qs.length?qs.every(x=>x.q):l.q);
+}
+rich.addEventListener('input',function(){
+  richKeep(false);
+  const st=richState();
+  if(!rich.firstElementChild||[...rich.childNodes].some(n=>n.nodeType===3)){ richRender(st.lines); richPlace(st.a,st.b); }
+  richSel={ a:st.a, b:st.b };
+  const l=st.lines;
+  rich.classList.toggle('empty',l.length===1&&!l[0].sep&&!l[0].t&&!l[0].q);
+  document.getElementById('poemText').value=richText(l);
+  edChanged();
+});
+rich.addEventListener('beforeinput',function(e){
+  if(e.inputType==='historyUndo'){ e.preventDefault(); richUndo(); }
+  else if(e.inputType==='historyRedo'){ e.preventDefault(); richRedo(); }
+  else if(e.inputType==='insertParagraph'){ // boş sitata setirinde Enter — sitatadan çykýar
+    const st=richState(), l=st.lines[st.a.line];
+    if(l.q&&!l.t&&st.a.line===st.b.line){ e.preventDefault(); l.q=false; richCommit(st.lines,st.a,st.b); }
+  }
+});
+rich.addEventListener('paste',function(e){ e.preventDefault(); const t=e.clipboardData.getData('text/plain'); if(t) richInsert(t); });
+rich.addEventListener('drop',function(e){ e.preventDefault(); });
+rich.addEventListener('keydown',function(e){
+  if(!(e.ctrlKey||e.metaKey)||e.altKey) return;
+  const k=e.key.toLowerCase();
+  if(k==='b') richMark(1); else if(k==='i') richMark(2);
+  else if(k==='z') (e.shiftKey?richRedo:richUndo)(); else if(k==='y') richRedo(); else return;
+  e.preventDefault();
+});
+document.addEventListener('selectionchange',function(){
+  const s=getSelection();
+  if(!s.rangeCount||!rich.contains(s.anchorNode)||!overlayOpen('poemOverlay')) return;
+  const st=richState(); richSel={ a:st.a, b:st.b };
+  richButtons();
+});
+
+// Atsyz goşgy: programma ady hökmünde birinji setiri dyrnakda görkezýär,
+// tekstde bolsa ol setir ýerinde galýar (`Poem.displayTitle`).
+const NO_TITLE='* * *';
+function hasRealTitle(t){ return !!String(t||'').replace(/[\s*·•\-–—.…]/g,''); }
+/// Awtoryň öz setirleri: goşgynyň başyndaky sitata (`>`) goşulmaýar.
+/// `bodyLines` we `autoTitle` — programmadaky `lib/models.dart` bilen birmeňzeş.
+function bodyLines(text){
+  const raw=String(text||'').replace(/\\n/g,'\n').split('\n').map(function(l){ return l.trim(); }).filter(function(l){ return l.replace(/[>*\s]/g,''); });
+  let k=0; while(k<raw.length&&raw[k].startsWith('>')) k++;
+  return (k<raw.length?raw.slice(k):raw).map(function(l){ return l.replace(/^>\s?/,'').replace(/\*/g,'').trim(); });
+}
+/// `Men seni söýäýdim,` → `"Men seni söýäýdim..."`
+function autoTitle(line){
+  let t=String(line||'').trim();
+  const w=t.match(/^[“«"]([^“”«»"]+)[”»"]$/); if(w) t=w[1];
+  t=t.replace(/"([^"]*)"/g,'«$1»').replace(/[\s,;:.…–—-]+$/,'');
+  return '"'+t+(/[!?]$/.test(t)?'..':'...')+'"';
+}
+function listPreview(text){ return bodyLines(text).slice(0,2).join('\n'); }
+function poemName(pm){
+  if(hasRealTitle(pm.title)) return stripMk(pm.title);
+  const l=bodyLines(pm.text);
+  return l.length?autoTitle(l[0]):'Atsyz';
+}
+/// Birinji setir adymy ýa-da bendiň setirimi?
+///
+/// Öň birinji setir hemişe ada geçirilýärdi: atsyz goşgynyň birinji bendi
+/// 4 ýerine 3 setir bolup galýardy. Indi diňe anyk bolsa ada geçýär:
+/// aşagynda boş setir bar ýa-da birinji topar beýleki bentlerden bir setir uzyn.
+/// `sure` — ada geçirmek üçin anyk alamat bar.
+function splitTitle(lines){
+  const L=lines.slice(); while(L.length&&!L[0].trim()) L.shift();
+  if(!L.length) return { title:'', text:'', sure:false };
+  const rest=L.slice(1).join('\n').replace(/^(?:[ \t]*\n)+/,'').trimEnd();
+  if(/^\s*>/.test(L[0])) return { title:NO_TITLE, text:L.join('\n').trimEnd(), sure:false }; // sitata — at däl
+  if(!hasRealTitle(stripMk(L[0]))) return { title:NO_TITLE, text:rest, sure:true };
+  const sizes=[0];
+  L.forEach(function(l){ if(!l.trim()||MK_SEP.test(l.trim())){ if(sizes[sizes.length-1]) sizes.push(0); } else sizes[sizes.length-1]++; });
+  if(!sizes[sizes.length-1]) sizes.pop();
+  const more=sizes.slice(1), k=more[0];
+  const sure=more.length>0&&(sizes[0]===1||(more.every(function(n){ return n===k; })&&sizes[0]===k+1))||
+    more.length===0&&sizes[0]>4&&sizes[0]%4===1;
+  return sure ? { title:stripMk(L[0]).trim(), text:rest, sure:true }
+              : { title:NO_TITLE, text:L.join('\n').trimEnd(), sure:false };
+}
+/// Ady boş bolsa goşgy atsyz saklanýar, ady birinji setirden özi ýasalýar.
+/// Tekstden hiç haçan setir aýrylmaýar.
+function poemParts(){
   const title=document.getElementById('poemTitle').value.trim();
-  const epi=document.getElementById('poemEpigraph').value.trim();
   const text=document.getElementById('poemText').value;
+  return { title:title||(text.trim()?NO_TITLE:''), text:text };
+}
+/// Birinji setir hakykatdanam goşgynyň ady bolsa — bir basyşda ada geçýär.
+function firstLineToTitle(){
+  const r=splitTitle(document.getElementById('poemText').value.split('\n'));
+  if(!r.sure||!hasRealTitle(r.title)||!r.text.trim()) return;
+  document.getElementById('poemTitle').value=r.title;
+  document.getElementById('poemText').value=r.text;
+  richLoad(true); edChanged();
+}
+function renderIssues(){
+  const t=document.getElementById('poemTitle').value, x=document.getElementById('poemText').value;
+  const p=poemProblems(t,x), box=document.getElementById('poemIssues');
+  const tip=noStanzas(x)?'<div class="tip">Uzyn goşgy, ýöne bentlere bölünmändir. Bölmeli bolsa: «Goşmaça».</div>':'';
+  box.innerHTML=(p.length?'<div class="iss"><div>'+p.map(function(m){ return '<div>• '+esc(m)+'</div>'; }).join('')+'</div><button class="btn btn-outline btn-sm" onclick="fixIssues()">Düzet</button></div>':'')+tip;
+  return p.length;
+}
+function fixIssues(){
+  const t=document.getElementById('poemTitle'), x=document.getElementById('poemText');
+  t.value=fixTitle(fixChars(t.value)); x.value=fixSpaces(fixAuthor(fixChars(x.value)));
+  richLoad(true); edChanged(); toast('Düzedildi','ok');
+}
+function updatePoemPreview(){
+  renderIssues();
+  const parts=poemParts(), title=parts.title, text=parts.text;
+  const epi=document.getElementById('poemEpigraph').value.trim();
   const sec=sectionMode==='new'?document.getElementById('poemSection').value.trim():'';
   const pv=document.getElementById('poemPreview');
   const cnt=document.getElementById('poemCounter');
   if(!title&&!text.trim()){
-    pv.innerHTML='<div class="pv-empty">Ýazyp başlaň — goşgynyň taýýar görnüşi şu ýerde dessine görkeziler ✨</div>';
+    pv.innerHTML='<div class="pv-empty">Ýazyp başla, goşgynyň taýýar görnüşi şu ýerde görner</div>';
     cnt.textContent='';
+    document.getElementById('titleHint').textContent='';
+    document.getElementById('poemTitle').placeholder='Ady ýok bolsa, boş goý';
     return;
   }
   let html='';
   if(sec) html+='<div class="pv-sec">'+esc(sec)+'</div>';
-  html+='<div class="pv-title">'+(title?esc(title):'<span style="opacity:.35;">Ady ýazylmadyk</span>')+'</div>';
+  const named=hasRealTitle(title);
+  const typed=!!document.getElementById('poemTitle').value.trim(), hint=document.getElementById('titleHint');
+  const auto=text.trim()?poemName({ title:'', text:text }):'';
+  document.getElementById('poemTitle').placeholder=auto||'Ady ýok bolsa, boş goý';
+  document.getElementById('poemTitle').classList.toggle('auto',!!auto);
+  hint.textContent=typed||!auto?'':'Ady awtomatik goýuldy. Başga at gerek bolsa, üstüne ýaz.';
+  if(!typed&&auto){
+    const r=splitTitle(text.split('\n'));
+    if(r.sure&&hasRealTitle(r.title)&&r.text.trim())
+      hint.innerHTML='Birinji setir goşgynyň adymy? <button class="btn btn-outline btn-sm no-corr" onclick="firstLineToTitle()">Hawa, ada geçir</button>';
+  }
+  html+='<div class="pv-title"'+'>'+(title?esc(named?title:poemName({ title:title, text:text })):'<span style="opacity:.35;">Ady ýazylmadyk</span>')+'</div>';
   if(epi) html+='<div class="pv-epi">'+esc(epi)+'</div>';
   html+='<div class="pv-body">'+mkToHtml(text)+'</div>';
   pv.innerHTML=html;
@@ -1885,6 +2633,7 @@ function updatePoemPreview(){
 
 // ----- Açmak / ýapmak -----
 function openPoemEditor(poemId){
+  if(isCorrector() && !poemId){ toast('Korrektor täze goşgy goşup bilmeýär','err'); return; }
   editingPoemId=poemId;
   const dw=document.getElementById('dupWarn'); dw.className='dup-warn'; dw.innerHTML='';
   const pickerWrap=document.getElementById('poetPickerWrap');
@@ -1905,8 +2654,8 @@ function openPoemEditor(poemId){
   if(poemId){
     const pm=curPoems.find(function(p){ return p.id===poemId; });
     if(!pm){ toast('Goşgy tapylmady','err'); return; }
-    document.getElementById('poemModalTitle').textContent='Goşgyny üýtgetmek';
-    document.getElementById('poemTitle').value=pm.title||'';
+    document.getElementById('poemModalTitle').textContent=isCorrector()?'Goşgyny düzetmek':'Goşgyny üýtgetmek';
+    document.getElementById('poemTitle').value=hasRealTitle(pm.title)?pm.title:'';
     document.getElementById('poemEpigraph').value=pm.epigraph||'';
     if(pm.section!=null && String(pm.section).trim()===''){
       document.getElementById('poemSection').value='';
@@ -1929,6 +2678,9 @@ function openPoemEditor(poemId){
     document.getElementById('poemText').value='';
     del.style.display='none';
   }
+  document.getElementById('poemExtra').open=!!document.getElementById('poemEpigraph').value||sectionMode!=='keep';
+  richLoad();
+  navGuard();
   edDirty=false;
   setEdTab(false);
   updatePoemPreview();
@@ -1937,7 +2689,7 @@ function openPoemEditor(poemId){
   const match = d && (d.poetId||null)===(curPoetId||null) && (d.poemId||null)===(poemId||null);
   document.getElementById('draftBar').classList.toggle('show', !!match);
   document.getElementById('poemOverlay').classList.add('open');
-  if(!poemId) setTimeout(function(){ document.getElementById('poemTitle').focus(); },60);
+  if(!poemId&&curPoetId) setTimeout(function(){ rich.focus(); },60);
 }
 function fillPoetPicker(){
   const sel=document.getElementById('poemPoetPick');
@@ -1963,51 +2715,42 @@ async function closePoemEditor(force){
 }
 
 // ----- Bellik gurallary -----
-function applyMarkup(kind){
-  const ta=document.getElementById('poemText');
-  const s=ta.selectionStart, e=ta.selectionEnd, val=ta.value, sel=val.slice(s,e);
-  let out, off=0;
-  if(kind==='bold'){ out='**'+(sel||'tekst')+'**'; off=2; }
-  else if(kind==='italic'){ out='*'+(sel||'tekst')+'*'; off=1; }
-  else if(kind==='quote'){
-    const ls=val.lastIndexOf('\n',s-1)+1;
-    ta.value=val.slice(0,ls)+'> '+val.slice(ls);
-    ta.focus(); edChanged(); return;
-  }
-  else if(kind==='stanza'){
-    out=(val[s-1]==='\n'||s===0?'':'\n')+'***\n';
-    ta.value=val.slice(0,s)+out+val.slice(e);
-    ta.focus(); ta.selectionStart=ta.selectionEnd=s+out.length;
-    edChanged(); return;
-  }
-  ta.value=val.slice(0,s)+out+val.slice(e); ta.focus();
-  if(sel){ ta.selectionStart=s; ta.selectionEnd=s+out.length; } else { ta.selectionStart=ta.selectionEnd=s+off; }
-  edChanged();
-}
+
 
 // Teksti N setirden bir bent bolar ýaly awtomatik bölýär (boş setir bilen, *** goýmaýar)
 function autoStanza(){
   const ta=document.getElementById('poemText');
   const n=Math.max(2, Math.min(20, parseInt(document.getElementById('stanzaSize').value)||4));
-  const lines=ta.value.split('\n').map(function(l){ return l.trim(); }).filter(function(l){ return l.length>0 && l!=='***'; });
+  const lines=ta.value.split('\n').map(function(l){ return l.trim(); }).filter(function(l){ return l.length>0 && !MK_SEP.test(l); });
   if(lines.length===0){ toast('Ilki goşgynyň tekstini ýazyň','err'); return; }
   const groups=[];
   for(let i=0;i<lines.length;i+=n) groups.push(lines.slice(i,i+n).join('\n'));
+  richKeep(true);
   ta.value=groups.join('\n\n');
+  richLoad(true);
   toast(groups.length+' bent döredildi ('+n+' setirden)','ok');
   edChanged();
 }
 
 // ----- Ýatda saklamak / pozmak -----
+let issuesSeen='';
 async function savePoem(force){
-  const title=document.getElementById('poemTitle').value.trim();
-  const text=document.getElementById('poemText').value.trim();
+  const parts=poemParts(), title=parts.title, text=parts.text.trim();
   const epigraph=document.getElementById('poemEpigraph').value.trim();
   const section=poemSectionPayload();
   if(!curPoetId){ toast('Ilki şahyry saýlaň','err'); return; }
   if(!title){ toast('Goşgynyň adyny ýazyň','err'); document.getElementById('poemTitle').focus(); return; }
-  if(!text){ toast('Goşgynyň tekstini ýazyň','err'); document.getElementById('poemText').focus(); return; }
+  if(!text){ toast('Goşgynyň tekstini ýazyň','err'); rich.focus(); return; }
 
+  // Ýalňyş bar bolsa bir gezek duruzýar; ýene bassa bolşy ýaly saklanýar.
+  const key=title+'\n'+text;
+  if(force!==true&&issuesSeen!==key&&renderIssues()){
+    issuesSeen=key;
+    setEdTab(false);
+    document.getElementById('poemIssues').scrollIntoView({behavior:'smooth',block:'center'});
+    toast('Ilki şu ýere seret. Şeýle galmaly bolsa, ýene «Ýatda sakla» bas','err');
+    return;
+  }
   const btn=document.getElementById('savePoemBtn');
   btn.disabled=true; btn.textContent='Barlanýar…';
 
@@ -2017,7 +2760,7 @@ async function savePoem(force){
       const chk=await api('?action=checkDuplicate','POST',{ text:text, poemId:editingPoemId });
       if(chk.duplicates && chk.duplicates.length){
         const w=document.getElementById('dupWarn');
-        const list=chk.duplicates.map(function(d){ return '«'+esc(d.title)+'» — '+esc(d.poetName); }).join(', ');
+        const list=chk.duplicates.map(function(d){ return (hasRealTitle(d.title)?'«'+esc(d.title)+'»':'atsyz goşgy')+' — '+esc(d.poetName); }).join(', ');
         w.innerHTML='<b>Üns beriň:</b> meňzeş goşgy hazynada eýýäm bar: '+list+'.'+
           '<br><button class="btn btn-outline btn-sm" onclick="savePoem(true)">Şonda-da ýatda sakla</button>';
         w.className='dup-warn show';
@@ -2031,29 +2774,40 @@ async function savePoem(force){
   btn.textContent='Ýatda saklanýar…';
   try{
     if(editingPoemId){
-      await api('?action=poem','PUT',{ poetId:curPoetId, poemId:editingPoemId, title:title, text:text, epigraph:epigraph, section:section });
+      // Köne nusgany hem ugradýarys — bekent muny log-a ýazsa, «näme üýtgedi» görkezilýär
+      const old=curPoems.find(function(p){ return p.id===editingPoemId; })||{};
+      await api('?action=poem','PUT',{ poetId:curPoetId, poemId:editingPoemId, title:title, text:text, epigraph:epigraph, section:section,
+        prev:{ title:old.title||'', text:old.text||'', epigraph:old.epigraph||'', section:old.section==null?null:String(old.section) } });
       toast('Goşgy üýtgedildi','ok');
     } else {
       await api('?action=poem','POST',{ poetId:curPoetId, title:title, text:text, epigraph:epigraph, section:section });
       toast('Goşgy goşuldy','ok');
     }
-    markChanged();
+    markChanged(curPoetId);
     edDirty=false;
     clearDraft();
     closePoemEditor(true);
     await refreshPoets();
     await selectPoet(curPoetId);
-  }catch(e){ toast(e.message,'err'); }
+  }catch(e){
+    if(e.status===409){
+      // Arada başga biri üýtgedipdir. Redaktor açyk galýar (ýazanlaryňyz ýitmeýär),
+      // goşgularyň täze nusgasy ýüklenýär — ýapyp täzeden açanyňyzda şol görüner.
+      saveDraft();
+      try{ curPoems=await api('?action=poems&poetId='+encodeURIComponent(curPoetId)); poemsCache[curPoetId]=curPoems; }catch(_){}
+      await askConfirm(esc(e.message)+'<br><span style="font-size:12px;color:var(--ink-soft);">Ýazanlaryňyz ýitmez ýaly taslama saklandy. Ýöne «Dikelt» bassaňyz beýleki adamyň düzedişi basylyp geçer — gowusy, redaktory ýapyp goşgyny täzeden açyň we düzedişiňizi täze nusgada gaýtadan ediň.</span>',{okText:'Düşündim',icon:'🔄'});
+    } else toast(e.message,'err');
+  }
   finally{ btn.disabled=false; btn.textContent='Ýatda sakla'; }
 }
 
 async function deletePoem(){
   if(!editingPoemId) return;
-  const ok=await askConfirm('Bu goşgy pozulsynmy?<br><span style="font-size:12px;color:var(--ink-soft);">Bu amal yzyna gaýtarylmaýar.</span>',{okText:'Hawa, poz',danger:true});
+  const ok=await askConfirm('Bu goşgy pozulsynmy?<br><span style="font-size:12px;color:var(--ink-soft);">30 gün «Pozulanlar» sebedinde durar, şol wagt yzyna alyp bolýar.</span>',{okText:'Hawa, poz',danger:true});
   if(!ok) return;
   try{
     await api('?action=poem','DELETE',{ poetId:curPoetId, poemId:editingPoemId });
-    toast('Goşgy pozuldy','ok'); markChanged();
+    toast('Goşgy sebede geçirildi','ok'); markChanged(curPoetId);
     edDirty=false;
     closePoemEditor(true);
     await refreshPoets(); await selectPoet(curPoetId);
@@ -2103,9 +2857,10 @@ function onPoetNameInput(){
 
 // ----- POET EDITOR -----
 function openPoetEditor(poetId){
+  if(isCorrector() && !poetId){ toast('Korrektor täze şahyr goşup bilmeýär','err'); return; }
   editingPoetId=poetId; pickedImagePath=null;
   const isNew=!poetId, isEditor=me.role!=='admin';
-  document.getElementById('poetModalTitle').textContent=isNew?'Täze şahyr':'Şahyry üýtgetmek';
+  document.getElementById('poetModalTitle').textContent=isNew?'Täze şahyr':(isCorrector()?'Şahyry düzetmek':'Şahyry üýtgetmek');
   document.getElementById('proposeNote').style.display=(isNew&&isEditor)?'block':'none';
   document.getElementById('delPoetBtn').style.display=(!isNew&&me.role==='admin')?'inline-block':'none';
   document.getElementById('savePoetBtn').textContent=(isNew&&isEditor)?'Tassyklamaga iber':'Ýatda sakla';
@@ -2115,6 +2870,7 @@ function openPoetEditor(poetId){
     document.getElementById('poetName').value=p.fullName||'';
     document.getElementById('poetYears').value=p.lifeYears||'';
     document.getElementById('poetCategory').value=p.category||'XX_XXI';
+    document.getElementById('poetCategory').disabled=isCorrector();
     document.getElementById('poetBio').value=p.bio||'';
     prev.innerHTML='<span>'+initial(p.fullName)+'</span>';
     document.getElementById('alignPreview').innerHTML='<span>'+initial(p.fullName)+'</span>';
@@ -2126,6 +2882,7 @@ function openPoetEditor(poetId){
     document.getElementById('poetName').value='';
     document.getElementById('poetYears').value='';
     document.getElementById('poetCategory').value='XX_XXI';
+    document.getElementById('poetCategory').disabled=false;
     document.getElementById('poetBio').value='';
     prev.innerHTML='<span>?</span>';
     document.getElementById('alignPreview').innerHTML='<span>?</span>';
@@ -2164,21 +2921,23 @@ async function savePoet(){
   try{
     if(editingPoetId){
       payload.id=editingPoetId;
-      await api('?action=poet','PUT',payload); toast('Üýtgedildi','ok'); markChanged();
+      // Köne nusga — «näme üýtgedi» görkezilmegi üçin
+      const oldP=poets.find(function(p){ return p.id===editingPoetId; })||{};
+      payload.prev={ fullName:oldP.fullName||'', lifeYears:oldP.lifeYears||'', bio:oldP.bio||'', category:oldP.category||'' };
+      await api('?action=poet','PUT',payload); toast('Üýtgedildi','ok'); markChanged(editingPoetId);
     } else if(me.role==='admin'){
       await api('?action=poet','POST',payload); toast('Şahyr goşuldy','ok'); markChanged();
     } else {
-      await api('?action=proposePoet','POST',payload); toast('Admine iberildi — tassyklanandan soň sanawda görüner','ok'); markChanged();
+      await api('?action=proposePoet','POST',payload); toast('Admine iberildi — tassyklanandan soň sanawda görüner','ok');
     }
     closePoetEditor();
     if(me.role==='admin'||editingPoetId){
+      setTimeout(renderDashboard,0);
       await refreshPoets();
       if(!editingPoetId){
         // Täze şahyr — hiç bir filtr ony gizlemez ýaly hemmesini arassalaýarys
-        searchMode='poets'; eraFilter='all';
-        document.getElementById('sm_poets').classList.add('on');
-        document.getElementById('sm_poems').classList.remove('on');
-        document.getElementById('poetTools').style.display='block';
+        switchTab('poets'); eraFilter='all';
+        document.getElementById('poemHits').innerHTML='';
         ['all','XVIII_XIX','XX_XXI'].forEach(function(x){ document.getElementById('era_'+x).classList.toggle('on',x==='all'); });
         poetVisFilter='all';
         ['All','Visible','Hidden'].forEach(function(x){ const el=document.getElementById('visFilt'+x); if(el) el.classList.toggle('on',x==='All'); });
@@ -2199,7 +2958,12 @@ async function savePoet(){
       if(curPoetId) selectPoet(curPoetId);
     }
     loadPending();
-  }catch(e){ toast(e.message,'err'); }
+  }catch(e){
+    if(e.status===409){
+      await refreshPoets(); renderPoets();
+      toast(e.message,'err');
+    } else toast(e.message,'err');
+  }
 }
 
 function deletePoet(){ deletePoetById(editingPoetId); }
@@ -2209,14 +2973,15 @@ async function deletePoetById(id){
   const isAdmin=me.role==='admin';
   const nm=esc(p?p.fullName:id);
   const ok=isAdmin
-    ? await askConfirm('«'+nm+'» şahyry we onuň <b>ähli goşgulary</b> pozulsynmy?<br><span style="font-size:12px;color:var(--ink-soft);">Bu amal yzyna gaýtarylmaýar. Wagtlaýyn aýyrmak üçin «Gizle» ulanyň.</span>',{okText:'Hawa, poz',danger:true})
+    ? await askConfirm('«'+nm+'» şahyry we onuň <b>ähli goşgulary</b> pozulsynmy?<br><span style="font-size:12px;color:var(--ink-soft);">30 gün «Pozulanlar» sebedinde durar, şol wagt yzyna alyp bolýar. Wagtlaýyn aýyrmak üçin «Gizle» ulanyň.</span>',{okText:'Hawa, poz',danger:true})
     : await askConfirm('«'+nm+'» şahyry pozmak üçin admine teklip iberilsinmi?',{okText:'Hawa, iber',icon:'📨'});
   if(!ok) return;
   try{
     const r=await api('?action=poet','DELETE',{ id });
     if(r.deleted){
-      toast('Şahyr pozuldy','ok'); markChanged();
+      toast('Şahyr sebede geçirildi','ok'); markChanged(id);
       poets=poets.filter(x=>x.id!==id);
+      renderDashboard();
       if(curPoetId===id){ curPoetId=null; document.body.classList.remove('detail-open'); }
       closePoetEditor(); renderPoets();
     } else {
@@ -2226,7 +2991,6 @@ async function deletePoetById(id){
   }catch(e){ toast(e.message,'err'); }
 }
 
-// ----- USER MAIL -----
 // ----- PENDING -----
 async function loadPending(){
   try{
@@ -2234,6 +2998,7 @@ async function loadPending(){
     const pc=items.filter(i=>i.status==='pending').length;
     const badge=document.getElementById('pendBadge');
     if(me.role==='admin'&&pc>0){ badge.style.display='inline-block'; badge.textContent=pc; } else badge.style.display='none';
+    navBadge();
     renderPending(items);
   }catch(e){}
 }
@@ -2268,14 +3033,449 @@ async function reviewPoet(proposalId, approve, isDelete){
   else { if(!await askConfirm(isDelete?'Bu şahyryň pozulmagy tassyklansynmy?':'Bu şahyr tassyklanyp, hazyna goşulsynmy?',{okText:'Hawa, tassykla',danger:isDelete})) return; }
   try{
     await api('?action=reviewPoet','POST',{ proposalId, approve, reason });
-    toast(approve?(isDelete?'Şahyr pozuldy':'Tassyklandy we goşuldy'):'Ret edildi','ok'); if(approve) markChanged();
-    await refreshPoets(); renderPoets(); loadPending();
+    toast(approve?(isDelete?'Şahyr pozuldy':'Tassyklandy we goşuldy'):'Ret edildi','ok');
+    await refreshPoets(); renderPoets(); renderDashboard(); loadPending();
     if(curPoetId && !poets.find(p=>p.id===curPoetId)){ curPoetId=null; document.body.classList.remove('detail-open'); }
   }catch(e){ toast(e.message,'err'); }
 }
 async function dismissProposal(proposalId){ try{ await api('?action=dismissProposal','POST',{ proposalId }); loadPending(); }catch(e){ toast(e.message,'err'); } }
 
 // ----- LOG -----
+// ================= JIKME-JIK DEŇEŞDIRME =================
+// Iki tekstiň arasyndaky tapawudy setir-setir, soň söz-söz tapýar.
+
+// Iň uzyn umumy yzygiderlik (LCS) — haýsy setirler üýtgemän galandygyny tapýar
+function lcsOps(a, b){
+  const n=a.length, m=b.length;
+  if(n*m > 400000){ // aşa uly tekst — ýönekeý usula geçýäris
+    return [{t:'del',v:a},{t:'ins',v:b}];
+  }
+  const dp=[];
+  for(let i=0;i<=n;i++) dp.push(new Uint32Array(m+1));
+  for(let i=n-1;i>=0;i--)
+    for(let j=m-1;j>=0;j--)
+      dp[i][j] = a[i]===b[j] ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j], dp[i][j+1]);
+  const ops=[]; let i=0, j=0;
+  function push(t,v){ const last=ops[ops.length-1]; if(last&&last.t===t) last.v.push(v); else ops.push({t:t,v:[v]}); }
+  while(i<n && j<m){
+    if(a[i]===b[j]){ push('same',a[i]); i++; j++; }
+    else if(dp[i+1][j] >= dp[i][j+1]){ push('del',a[i]); i++; }
+    else { push('ins',b[j]); j++; }
+  }
+  while(i<n){ push('del',a[i]); i++; }
+  while(j<m){ push('ins',b[j]); j++; }
+  return ops;
+}
+
+// Bir setiriň içinde haýsy sözleriň üýtgändigini belleýär
+function wordDiff(oldLine, newLine){
+  const split=s=>String(s).split(/(\s+)/).filter(x=>x!=='');
+  const ops=lcsOps(split(oldLine), split(newLine));
+  let o='', nw='';
+  ops.forEach(function(op){
+    const txt=esc(op.v.join(''));
+    if(op.t==='same'){ o+=txt; nw+=txt; }
+    else if(op.t==='del'){ o+='<del class="dw">'+txt+'</del>'; }
+    else { nw+='<ins class="dw">'+txt+'</ins>'; }
+  });
+  return {o:o, n:nw};
+}
+
+// Tutuş meýdany (at, tekst, terjimehal…) deňeşdirip HTML gaýtarýar
+function renderTextDiff(oldText, newText){
+  const A=String(oldText==null?'':oldText).split('\n');
+  const B=String(newText==null?'':newText).split('\n');
+  const ops=lcsOps(A,B);
+  let html='', stat={del:0,ins:0,mod:0};
+  for(let k=0;k<ops.length;k++){
+    const op=ops[k];
+    if(op.t==='same'){
+      op.v.forEach(function(l){ html+='<span class="diff-line diff-same">'+(esc(l)||'&nbsp;')+'</span>'; });
+    } else if(op.t==='del' && ops[k+1] && ops[k+1].t==='ins'){
+      // üýtgedilen setirler — jübütläp söz-söz görkezýäris
+      const dels=op.v, inss=ops[k+1].v, pairs=Math.min(dels.length,inss.length);
+      for(let p=0;p<pairs;p++){
+        const wd=wordDiff(dels[p],inss[p]);
+        html+='<span class="diff-line del"><span class="mrk">−</span>'+(wd.o||'&nbsp;')+'</span>';
+        html+='<span class="diff-line ins"><span class="mrk">+</span>'+(wd.n||'&nbsp;')+'</span>';
+        stat.mod++;
+      }
+      for(let p=pairs;p<dels.length;p++){ html+='<span class="diff-line del"><span class="mrk">−</span>'+(esc(dels[p])||'&nbsp;')+'</span>'; stat.del++; }
+      for(let p=pairs;p<inss.length;p++){ html+='<span class="diff-line ins"><span class="mrk">+</span>'+(esc(inss[p])||'&nbsp;')+'</span>'; stat.ins++; }
+      k++; // indiki 'ins' bloky eýýäm ulanyldy
+    } else if(op.t==='del'){
+      op.v.forEach(function(l){ html+='<span class="diff-line del"><span class="mrk">−</span>'+(esc(l)||'&nbsp;')+'</span>'; stat.del++; });
+    } else {
+      op.v.forEach(function(l){ html+='<span class="diff-line ins"><span class="mrk">+</span>'+(esc(l)||'&nbsp;')+'</span>'; stat.ins++; });
+    }
+  }
+  return {html:html, stat:stat};
+}
+
+// Log ýazgysyndan köne/täze nusgalary çykarmak (bekent haýsy at bilen berse-de tapýar)
+function entrySnapshots(e){
+  const cand=[e.before,e.prev,e.old,e.from], cand2=[e.after,e.next,e.new,e.to];
+  let before=cand.find(x=>x&&typeof x==='object')||null;
+  let after=cand2.find(x=>x&&typeof x==='object')||null;
+  if(!before && e.diff && typeof e.diff==='object'){ before=e.diff.before||null; after=e.diff.after||null; }
+  if(!before && typeof e.before==='string'){ before={text:e.before}; after={text:String(e.after||'')}; }
+  return (before||after) ? {before:before||{}, after:after||{}} : null;
+}
+function hasDiff(e){ return !!entrySnapshots(e); }
+
+const DIFF_FIELDS=[
+  {k:'title',    label:'Goşgynyň ady'},
+  {k:'fullName', label:'Şahyryň ady'},
+  {k:'epigraph', label:'Epigraf'},
+  {k:'section',  label:'Razdel'},
+  {k:'lifeYears',label:'Ýaşan ýyllary'},
+  {k:'bio',      label:'Terjimehaly'},
+  {k:'text',     label:'Goşgynyň teksti'}
+];
+let diffTarget=null, diffEntry=null;
+
+// Žurnal ýazgysynyň bir bölegi (hunk) → öňki / soňky tekst (töweregindäki setirler bilen)
+function hunkTexts(h){
+  const pre=h.pre||[], post=h.post||[];
+  return [pre.concat(h.del||[],post).join('\n'), pre.concat(h.add||[],post).join('\n')];
+}
+
+function renderCorrDiff(c){
+  let html='', sum={mod:0,ins:0,del:0};
+  (c.changes||[]).forEach(function(ch){
+    const parts=(ch.hunks||[]).map(function(h){
+      const tx=hunkTexts(h), r=renderTextDiff(tx[0],tx[1]);
+      sum.mod+=r.stat.mod; sum.ins+=r.stat.ins; sum.del+=r.stat.del;
+      return r.html;
+    });
+    html+='<div class="diff-field"><div class="dfl">'+esc(ch.label)+'</div><div class="diff-box">'+
+      parts.join('<span class="diff-line diff-gap">· · ·</span>')+'</div></div>';
+  });
+  const st=CORR_STATUS[c.status]||CORR_STATUS.new;
+  let status='<div class="diff-status"><span class="status-pill '+st[0]+'">'+st[1]+'</span>';
+  if(c.status==='reviewed'&&c.reviewedBy) status+='<span>'+esc(c.reviewedBy)+' · '+fmtTime(c.reviewedAt)+'</span>';
+  if(c.status==='reverted'&&c.revertedBy) status+='<span>'+esc(c.revertedBy)+' · '+fmtTime(c.revertedAt)+'</span>';
+  status+='</div>';
+  const parts=[];
+  if(sum.mod) parts.push(sum.mod+' setir düzedildi');
+  if(sum.ins) parts.push(sum.ins+' setir goşuldy');
+  if(sum.del) parts.push(sum.del+' setir aýryldy');
+  return status+
+    '<div class="diff-legend"><span><del class="dw">şeýledi</del> — <b>köne</b></span><span><ins class="dw">şeýle boldy</ins> — <b>täze</b></span><span>Diňe üýtgän ýerler we töweregindäki setirler görkezilýär</span></div>'+
+    (parts.length?'<div class="diff-sum">'+parts.join(' · ')+'</div>':'')+
+    (html||'<div class="diff-none">Tekstde tapawut tapylmady.</div>');
+}
+
+function openDiff(idx){
+  const e=fixEntries[idx];
+  if(!e) return;
+  diffEntry=e;
+  document.getElementById('diffWho').textContent=(e.user||'—')+' · '+fmtTime(e.time)+' · '+(e.action||'');
+  const body=document.getElementById('diffBody');
+  const openBtn=document.getElementById('diffOpenBtn');
+  const reviewBtn=document.getElementById('diffReviewBtn');
+  const revertBtn=document.getElementById('diffRevertBtn');
+  const isAdm=me&&me.role==='admin';
+  reviewBtn.style.display='none'; revertBtn.style.display='none';
+
+  if(e.corr){
+    const c=e.corr, t=c.target||{};
+    diffTarget=Object.assign({kind:c.kind}, t);
+    openBtn.textContent=c.kind==='dict'?'Sözi aç':(c.kind==='poet'?'Şahyry aç':'Goşgyny aç');
+    openBtn.style.display='inline-block';
+    if(isAdm && c.status==='new') reviewBtn.style.display='inline-block';
+    if(isAdm && c.status!=='reverted') revertBtn.style.display='inline-block';
+    body.innerHTML=renderCorrDiff(c);
+    document.getElementById('diffOverlay').classList.add('open');
+    return;
+  }
+
+  const snap=entrySnapshots(e.raw||e);
+  diffTarget=(snap && (snap.after.poetId||snap.before.poetId)) ? {
+    kind:'poem',
+    poetId:snap.after.poetId||snap.before.poetId,
+    poemId:snap.after.poemId||snap.before.poemId||(e.raw||e).poemId
+  } : null;
+  openBtn.textContent='Goşgyny aç';
+  openBtn.style.display=(diffTarget&&diffTarget.poetId&&diffTarget.poemId)?'inline-block':'none';
+
+  if(!snap){
+    body.innerHTML='<div class="diff-help"><b>Bu ýazgyda köne nusga ýok.</b><br>'+
+      'Jikme-jik deňeşdirme diňe düzedişden öňki tekst saklanan ýazgylarda görkezilýär. '+
+      'Täze goşgy goşmak, pozmak ýaly amallarda deňeşdirer ýaly köne tekst ýok.</div>';
+    document.getElementById('diffOverlay').classList.add('open');
+    return;
+  }
+  let html='', any=false, sum={mod:0,ins:0,del:0};
+  DIFF_FIELDS.forEach(function(f){
+    const a=snap.before[f.k], b=snap.after[f.k];
+    if(a===undefined && b===undefined) return;
+    const sa=a==null?'':String(a), sb=b==null?'':String(b);
+    if(sa===sb) return;
+    const r=renderTextDiff(sa,sb);
+    sum.mod+=r.stat.mod; sum.ins+=r.stat.ins; sum.del+=r.stat.del;
+    html+='<div class="diff-field"><div class="dfl">'+f.label+'</div><div class="diff-box">'+r.html+'</div></div>';
+    any=true;
+  });
+  if(!any){
+    body.innerHTML='<div class="diff-none">Tekstde tapawut tapylmady — belki diňe tehniki maglumat üýtgändir.</div>';
+  } else {
+    const parts=[];
+    if(sum.mod) parts.push(sum.mod+' setir düzedildi');
+    if(sum.ins) parts.push(sum.ins+' setir goşuldy');
+    if(sum.del) parts.push(sum.del+' setir aýryldy');
+    body.innerHTML='<div class="diff-legend"><span><del class="dw">şeýledi</del> — <b>köne</b></span><span><ins class="dw">şeýle boldy</ins> — <b>täze</b></span></div>'+
+      (parts.length?'<div class="diff-sum">'+parts.join(' · ')+'</div>':'')+html;
+  }
+  document.getElementById('diffOverlay').classList.add('open');
+}
+function closeDiff(){ document.getElementById('diffOverlay').classList.remove('open'); }
+async function diffOpenPoem(){
+  if(!diffTarget) return;
+  const t=diffTarget;
+  closeDiff();
+  if(t.kind==='dict'){ switchTab('dict'); openDictWord(t.letter, t.wordId); return; }
+  switchTab('poets');
+  if(!poets.find(function(p){ return p.id===t.poetId; })){ toast('Şahyr tapylmady (pozulan bolmagy mümkin)','err'); return; }
+  await selectPoet(t.poetId);
+  if(t.kind==='poet'){ openPoetEditor(t.poetId); return; }
+  if(t.poemId) openPoemEditor(t.poemId);
+}
+
+async function diffReview(){
+  const c=diffEntry&&diffEntry.corr;
+  if(!c) return;
+  try{
+    await api('?action=correctionReview','POST',{ ids:[c.id], reviewed:true });
+    c.status='reviewed'; c.reviewedBy=me.username; c.reviewedAt=new Date().toISOString();
+    toast('Gözden geçirildi','ok');
+    closeDiff(); renderFixes(); updateFixBadge(countFreshFromOthers(fixEntries));
+  }catch(e){ toast(e.message,'err'); }
+}
+
+async function diffRevert(){
+  const c=diffEntry&&diffEntry.corr;
+  if(!c) return;
+  if(!await askConfirm('«'+esc(c.title)+'» — <b>'+esc(c.by)+'</b> eden düzediş yzyna gaýtarylsynmy?<br><span style="font-size:12px;color:var(--ink-soft);">Tekst düzedişden öňki ýagdaýyna gaýdýar. Programma çykmagy üçin soň «Neşir et» gerek.</span>',{okText:'Hawa, gaýtar',danger:true,icon:'↩️'})) return;
+  try{
+    await api('?action=correctionRevert','POST',{ id:c.id });
+    toast('Yzyna gaýtaryldy','ok');
+    closeDiff();
+    const t=c.target||{};
+    if(c.kind==='dict'){
+      loadDictStatus();
+      if(dictWord && Number(dictWord.id)===Number(t.wordId)) openDictWord(t.letter, t.wordId);
+    } else {
+      delete poemsCache[t.poetId];
+      await refreshPoets(); markChanged(t.poetId); renderPoets();
+      if(curPoetId===t.poetId) selectPoet(curPoetId);
+    }
+    loadFixes(false);
+  }catch(e){ toast(e.message,'err'); }
+}
+
+// ================= DÜZEDIŞLER =================
+// Iki çeşme birleşýär:
+//  • log (diňe admin) — kim haçan näme etdi (goşdy, pozdy, gizledi…);
+//  • düzediş žurnaly — bar teksti üýtgeden her ýatda saklamanyň «öň / soň» bölekleri.
+// Log ýazgysy `cid` bilen žurnala baglanýar. Admin ähli düzedişleri, beýlekiler
+// (editor, korrektor) diňe öz düzedişlerini we olaryň ýagdaýyny görýär.
+const FIX_SEEN_KEY='bulakFixSeen';
+let fixEntries=[], fixVisible=[], fixWhoFilter='all', fixSeenAt=0;
+const CORR_ACTION={poem:'Goşgy düzedildi', poet:'Şahyr maglumaty düzedildi', dict:'Sözlük düzedildi'};
+const CORR_STATUS={new:['pending','Garaşýar'], reviewed:['approved','Gözden geçirildi'], reverted:['rejected','Yzyna gaýtaryldy']};
+
+function fixSeenGet(){ try{ return parseInt(localStorage.getItem(FIX_SEEN_KEY)||'0',10)||0; }catch(e){ return 0; } }
+function fixSeenSet(t){ try{ localStorage.setItem(FIX_SEEN_KEY,String(t)); }catch(e){} }
+
+// Diňe mazmuna degişli hereketler (giriş/neşir/ätiýaçlyk däl)
+function isContentAction(a){
+  const s=String(a||'').toLowerCase();
+  if(/login|giriş|publish|neşir|backup|ätiýaç|restore|dikelt|migrate/.test(s)) return false;
+  return /poem|goşgy|poet|şahyr|edit|üýtget|düzet|düzed|update|create|goş|delete|poz|dict|sözlük|gaýtar/.test(s);
+}
+
+async function fetchFixRows(){
+  const isAdm=me&&me.role==='admin';
+  const [logData, corrData]=await Promise.all([
+    isAdm ? api('?action=log') : Promise.resolve(null),
+    api('?action=corrections&limit=300').catch(function(){ return { items:[] }; })
+  ]);
+  const byId={};
+  (corrData.items||[]).forEach(function(c){ byId[c.id]=c; });
+  const rows=[], used={};
+  if(logData){
+    (logData.entries||[]).forEach(function(e){
+      const corr=e.cid?byId[e.cid]:null;
+      if(!corr && !isContentAction(e.action)) return;
+      if(corr) used[corr.id]=true;
+      rows.push({ time:e.time, user:e.user, action:e.action, detail:e.detail, corr:corr||null, raw:e });
+    });
+  }
+  // Log diňe soňky 100 ýazgyny berýär — žurnalda galanlary hem sanawa goşulýar.
+  (corrData.items||[]).forEach(function(c){
+    if(used[c.id]) return;
+    rows.push({ time:c.ts, user:c.by, action:CORR_ACTION[c.kind]||'Düzediş', detail:c.title, corr:c });
+  });
+  rows.sort(function(a,b){ return String(b.time).localeCompare(String(a.time)); });
+  return rows;
+}
+
+// Admin üçin «täze»: žurnal ýazgysy — gözden geçirilmedik; beýleki log ýazgysy — soňky görşüňizden soň.
+function isFreshFix(r){
+  if(r.corr) return r.corr.status==='new';
+  return (new Date(r.time).getTime()||0)>fixSeenAt;
+}
+function countFreshFromOthers(rows){
+  const me_=me&&me.username;
+  return rows.filter(function(r){ return r.user!==me_ && isFreshFix(r); }).length;
+}
+
+// ----- ÄHLI GOŞGYNY BARLAMAK -----
+let scanFixes=[];
+async function runScan(){
+  const box=document.getElementById('scanBox'), btn=document.getElementById('scanBtn');
+  btn.disabled=true;
+  Object.keys(poemsCache).forEach(function(k){ delete poemsCache[k]; });
+  const failed=await ensurePoemCache(function(d,n){ box.innerHTML='<div class="res-count">Barlanýar… '+d+' / '+n+' şahyr</div>'; });
+  btn.disabled=false;
+  scanFixes=[]; const look=[];
+  poets.forEach(function(p){ (poemsCache[p.id]||[]).forEach(function(pm){
+    const t=fixTitle(fixChars(pm.title)), x=fixAuthor(fixChars(pm.text));
+    if(t!==pm.title||x!==pm.text) scanFixes.push({ p:p, pm:pm, title:t, text:x });
+    if(fixSpaces(x)!==x) look.push({p:p,pm:pm,m:'artyk boşluk'});
+    else if(noStanzas(x)) look.push({p:p,pm:pm,m:'bentlere bölünmändir'});
+  }); });
+  const chars=function(f){ return fixChars(f.pm.title)!==f.pm.title||fixChars(f.pm.text)!==f.pm.text; };
+  box.innerHTML=(failed?'<div class="hint">'+failed+' şahyr okalmady, täzeden barla.</div>':'')+
+    (scanFixes.length?'<div class="card scan-card"><div class="scan-top"><b>'+scanFixes.length+' goşguny panel özi düzedip bilýär</b><button class="btn btn-gold" id="scanFixBtn" onclick="applyScan()">Hemmesini düzet</button></div>'+
+      '<div class="scan-list">'+scanFixes.map(function(f){
+        const w=[]; if(chars(f)) w.push('rus harplary türkmen harpyna geçirilýär'); if(fixAuthor(f.pm.text)!==f.pm.text) w.push('awtor ady sitata bolýar');
+        return '<div class="scan-row" onclick="openScanned(\''+f.p.id+'\',\''+f.pm.id+'\')"><div class="tm">'+esc(f.p.fullName)+'</div>'+
+          (f.title!==f.pm.title&&!chars(f)?'<div class="was">'+esc(f.pm.title)+'</div>':'')+'<div class="now">'+esc(poemName({title:f.title,text:f.text}))+'</div>'+(w.length?'<div class="tm">'+w.join(', ')+'</div>':'')+'</div>';
+      }).join('')+'</div></div>':'<div class="hint">✓ Özi düzedip boljak ýalňyş ýok</div>')+
+    (look.length?'<details class="card scan-card"><summary>'+look.length+' goşgyny özüň görmeli</summary><p class="view-note" style="margin:8px 0;">Käbiri bilgeşleýin şeýle ýazylan bolup biler. Üstüne bassaň goşgy açylýar.</p><div class="scan-list">'+look.map(function(f){
+      return '<div class="scan-row" onclick="openScanned(\''+f.p.id+'\',\''+f.pm.id+'\')"><div class="now">'+esc(poemName(f.pm))+'</div><div class="tm">'+esc(f.p.fullName)+' · '+f.m+'</div></div>'; }).join('')+'</div></details>':'');
+}
+async function openScanned(poetId,poemId){ switchTab('poets'); await openFromSearch(poetId,poemId); }
+async function applyScan(){
+  const n=scanFixes.length;
+  if(!await askConfirm(n+' goşgy düzedilsinmi?<br><span style="font-size:12px;color:var(--ink-soft);">Sanawdaky ýaly üýtgär. Soň «Neşir et» basmagy unutma.</span>',{okText:'Hawa, düzet'})) return;
+  const btn=document.getElementById('scanFixBtn'); btn.disabled=true;
+  const by={}; scanFixes.forEach(function(f){ (by[f.p.id]=by[f.p.id]||[]).push({ poemId:f.pm.id, title:f.title, text:f.text, prev:{ title:f.pm.title, text:f.pm.text } }); });
+  let done=0, err='';
+  for(const id of Object.keys(by)){
+    btn.textContent='Düzedilýär… '+done+' / '+n;
+    try{ const r=await api('?action=fixPoems','POST',{ poetId:id, fixes:by[id] }); done+=r.fixed; if(r.fixed) markChanged(id); }
+    catch(e){ err=e.message; }
+  }
+  await refreshPoets().catch(function(){}); renderPoets(); renderDashboard();
+  toast(err?done+' düzedildi, galany bolmady: '+err:done+' goşgy düzedildi. Indi neşir et',err?'err':'ok');
+  curPoetId=null; document.body.classList.remove('detail-open'); document.getElementById('poetMain').innerHTML='<div class="hint">Şahyr saýlaň</div>';
+  runScan();
+}
+
+async function loadFixes(markSeen){
+  const list=document.getElementById('fixList');
+  const isAdm=me&&me.role==='admin';
+  list.innerHTML='<div class="loader"><div class="spin"></div></div>';
+  document.getElementById('fixIntro').textContent = isAdm
+    ? 'Şahyrlara, goşgulara we sözlüge edilen soňky üýtgeşmeler — kim, haçan, nämä. Setire basyp näme üýtgändigini görüň, «Gördüm» ýa-da «Yzyna gaýtar» ediň.'
+    : 'Siziň eden düzedişleriňiz. Admin gözden geçirende ýagdaýy şu ýerde üýtgeýär. Setire basyp näme üýtgedeniňizi görüp bilersiňiz.';
+  fixSeenAt=fixSeenGet();
+  try{
+    fixEntries=await fetchFixRows();
+    renderFixWho();
+    renderFixes();
+    if(markSeen && isAdm){
+      const newest=fixEntries.reduce(function(m,r){ return r.corr?m:Math.max(m,new Date(r.time).getTime()||0); },0);
+      // Görkezilen «täze» bellikleri şu gezek galýar; nyşan sanawy bolsa diňe
+      // gözden geçirilmedik düzedişleri sanaýar.
+      setTimeout(function(){
+        if(newest){ fixSeenSet(newest); fixSeenAt=Math.max(fixSeenAt,newest); }
+        updateFixBadge(countFreshFromOthers(fixEntries));
+      },1500);
+    } else if(isAdm){
+      updateFixBadge(countFreshFromOthers(fixEntries));
+    }
+  }catch(e){
+    list.innerHTML='<div class="hint">'+(e.status===403
+      ? 'Bu maglumaty görmäge rugsat ýok — adminden soraň.'
+      : esc(e.message))+'</div>';
+    document.getElementById('fixCount').textContent='';
+    document.getElementById('fixAllSeenBtn').style.display='none';
+  }
+}
+function renderFixWho(){
+  const users=[...new Set(fixEntries.map(e=>e.user).filter(Boolean))];
+  const box=document.getElementById('fixWho');
+  if(users.length<2){ box.style.display='none'; fixWhoFilter='all'; return; }
+  box.style.display='flex';
+  box.innerHTML='<button class="'+(fixWhoFilter==='all'?'on':'')+'" onclick="setFixWho(\'all\')">Hemmesi</button>'+
+    users.map(u=>'<button class="'+(fixWhoFilter===u?'on':'')+'" onclick="setFixWho(\''+esc(u).replace(/'/g,"\\'")+'\')">'+esc(u)+'</button>').join('');
+}
+function setFixWho(u){ fixWhoFilter=u; renderFixWho(); renderFixes(); }
+function renderFixes(){
+  const isAdm=me&&me.role==='admin';
+  const q=document.getElementById('fixSearch').value.trim().toLowerCase();
+  let rows=fixEntries;
+  if(fixWhoFilter!=='all') rows=rows.filter(e=>e.user===fixWhoFilter);
+  if(q) rows=rows.filter(e=>String(e.detail||'').toLowerCase().includes(q)||String(e.action||'').toLowerCase().includes(q));
+  fixVisible=rows;
+  const meName=me&&me.username;
+  const freshOf=function(r){ return isAdm && r.user!==meName && isFreshFix(r); };
+  const freshN=rows.filter(freshOf).length;
+  const pendingCorr=rows.filter(function(r){ return r.corr&&r.corr.status==='new'; }).length;
+  document.getElementById('fixCount').textContent=rows.length
+    ? rows.length+' düzediş'+(isAdm&&freshN?' · '+freshN+' sanysy täze':'')+(!isAdm&&pendingCorr?' · '+pendingCorr+' sanysy gözden geçirilmedik':'')
+    : '';
+  document.getElementById('fixAllSeenBtn').style.display=(isAdm&&pendingCorr)?'':'none';
+  document.getElementById('fixList').innerHTML = rows.length
+    ? rows.map(function(e){
+        const fresh=freshOf(e);
+        const idx=fixEntries.indexOf(e);
+        const can=!!e.corr||hasDiff(e.raw||e);
+        let pill='';
+        if(e.corr && (e.corr.status!=='new' || !isAdm)){
+          const st=CORR_STATUS[e.corr.status]||CORR_STATUS.new;
+          pill='<span class="status-pill '+st[0]+'">'+st[1]+'</span>';
+        }
+        return '<div class="fix-row'+(fresh?' fresh':'')+(can?' clickable':'')+'"'+(can?' onclick="openDiff('+idx+')"':'')+'>'+
+          '<div class="fix-who"><div class="nm">'+esc(e.user||'—')+'</div><div class="tm">'+fmtTime(e.time)+'</div></div>'+
+          '<div class="fix-body"><span class="act">'+esc(e.action)+'</span> <span class="det">'+esc(e.detail||'')+'</span>'+
+          (fresh?'<span class="fix-new">täze</span>':'')+'</div>'+
+          pill+
+          (can?'<span class="fix-see">Näme üýtgedi ›</span>':'')+'</div>';
+      }).join('')
+    : '<div class="hint">Düzediş tapylmady</div>';
+}
+async function markAllFixSeen(){
+  const ids=fixVisible.filter(function(r){ return r.corr&&r.corr.status==='new'; }).map(function(r){ return r.corr.id; });
+  if(!ids.length) return;
+  if(!await askConfirm(ids.length+' düzediş «gözden geçirildi» diýip bellensinmi?',{okText:'Hawa, belle',icon:'✓'})) return;
+  try{
+    await api('?action=correctionReview','POST',{ ids:ids, reviewed:true });
+    const now=new Date().toISOString();
+    fixVisible.forEach(function(r){ if(r.corr&&ids.indexOf(r.corr.id)>=0){ r.corr.status='reviewed'; r.corr.reviewedBy=me.username; r.corr.reviewedAt=now; } });
+    toast(ids.length+' düzediş bellendi','ok');
+    renderFixes(); updateFixBadge(countFreshFromOthers(fixEntries));
+  }catch(e){ toast(e.message,'err'); }
+}
+function updateFixBadge(n){
+  const b=document.getElementById('fixBadge');
+  if(!b) return;
+  if(n>0){ b.style.display='inline-block'; b.textContent=n>99?'99+':n; } else b.style.display='none';
+  navBadge();
+}
+// Girişde arka planda sanyny barlaýar (bölüme girmezden hem görünsin) — diňe admin.
+async function checkFixBadge(){
+  if(!me||me.role!=='admin') return;
+  try{
+    fixSeenAt=fixSeenGet();
+    updateFixBadge(countFreshFromOthers(await fetchFixRows()));
+  }catch(e){}
+}
+
 async function loadLog(){
   const grid=document.getElementById('sessGrid'), list=document.getElementById('logList');
   grid.innerHTML='<div class="loader"><div class="spin"></div></div>';
@@ -2304,10 +3504,57 @@ async function loadBackups(){
       html+='<div class="log-line" style="align-items:center;">'+
         '<span class="log-time">'+fmtTime(b.created)+'</span>'+
         '<span style="flex:1;font-size:12.5px;color:var(--ink-soft);">'+esc(b.name)+' '+sizeMb+'</span>'+
+        '<button class="btn btn-ghost btn-sm" onclick="downloadBackup(\''+esc(b.name)+'\')">Ýükle</button>'+
         '<button class="btn btn-outline btn-sm" onclick="doRestore(\''+esc(b.name)+'\')">↩ Dikelt</button></div>';
     });
     el.innerHTML=html;
   }catch(e){ el.innerHTML='<div class="hint">'+esc(e.message)+'</div>'; }
+}
+
+// Nusga göni Diskden ýüklenýär (wagtlaýyn salgy) — serwerden 8 MB geçmeýär.
+async function downloadBackup(name){
+  try{
+    const r=await api('?action=backupUrl&name='+encodeURIComponent(name));
+    const a=document.createElement('a'); a.href=r.url; a.download=name; a.rel='noreferrer'; document.body.appendChild(a); a.click(); a.remove();
+    toast('Ýükleme başlady: '+name,'ok');
+  }catch(e){ toast(e.message,'err'); }
+}
+async function downloadNow(){
+  const b=document.getElementById('dlNowBtn'); b.disabled=true;
+  toast('Täze nusga taýýarlanýar…');
+  try{
+    await api('?action=backup','POST',{});
+    const list=await api('?action=backups');
+    loadBackups();
+    if(list.length) await downloadBackup(list.slice().sort(function(x,y){ return String(y.created||y.name).localeCompare(String(x.created||x.name)); })[0].name);
+  }catch(e){ toast(e.message,'err'); }
+  b.disabled=false;
+}
+
+// ----- POZULANLAR -----
+async function loadTrash(){
+  const el=document.getElementById('trashList');
+  el.innerHTML='<div class="loader"><div class="spin"></div></div>';
+  try{
+    const t=await api('?action=trash');
+    el.innerHTML=t.items.length?t.items.map(function(i){
+      const left=Math.max(1,Math.ceil(t.days-(Date.now()-new Date(i.deletedAt))/86400000));
+      const poem=i.kind==='poem';
+      return '<div class="card trash-row"><div><b class="serif">'+esc(poem?poemName({title:i.title,text:i.text}):i.poetName)+'</b>'+
+        '<div class="tm">'+(poem?esc(i.poetName):'Şahyr we '+(i.poemCount||0)+' goşgusy')+' · '+esc(i.by||'')+' pozdy, '+fmtTime(i.deletedAt)+' · ýene '+left+' gün durar</div>'+
+        (poem?'<div class="tx">'+esc(listPreview(i.text))+'</div>':'')+'</div>'+
+        '<button class="btn btn-outline btn-sm" onclick="restoreTrash(\''+i.id+'\',this)">Yzyna al</button></div>';
+    }).join(''):'<div class="hint">Sebet boş</div>';
+  }catch(e){ el.innerHTML='<div class="hint">'+esc(e.message)+'</div>'; }
+}
+async function restoreTrash(id,btn){
+  btn.disabled=true;
+  try{
+    const r=await api('?action=trashRestore','POST',{ id:id });
+    delete poemsCache[r.poetId];
+    await refreshPoets(); markChanged(r.poetId); renderPoets();
+    toast('Yzyna alyndy','ok'); loadTrash();
+  }catch(e){ btn.disabled=false; toast(e.message,'err'); }
 }
 
 async function doRestore(name){
@@ -2338,9 +3585,8 @@ function parseBulkText(raw){
         section = m[1] != null ? m[1].trim() : '';
         i = 1;
       }
-      const title = (lines[i] || '').trim();
-      const text = lines.slice(i + 1).join('\n').trim();
-      const out = { title, text };
+      const r = splitTitle(lines.slice(i));
+      const out = { title: r.title, text: r.text };
       if (section !== undefined) out.section = section;
       return out;
     })
@@ -2354,6 +3600,7 @@ function setBulkTab(showPv){
   document.getElementById('bt_view').classList.toggle('on',showPv);
 }
 function openBulk(){
+  if(isCorrector()){ toast('Korrektor köp goşgy goşup bilmeýär','err'); return; }
   bulkPoems=[];
   document.getElementById('bulkText').value='';
   document.getElementById('bulkPreview').innerHTML='<div class="pv-empty">Tekst ýazylanda goşgular şu ýerde awtomat görkeziler</div>';
@@ -2398,6 +3645,7 @@ function bulkIssue(p){
   const n=p.text.split('\n').filter(function(l){ return l.trim()&&l.trim()!=='***'; }).length;
   if(n<2) return 'teksti gaty gysga ('+n+' setir) — belki öňki goşgynyň dowamydyr?';
   if(p.title.length>120) return 'ady aşa uzyn — belki setirler garyşandyr?';
+  const pr=poemProblems(p.title,p.text); if(pr.length) return esc(pr.join('. '));
   return null;
 }
 function renderBulkPreview(){
@@ -2407,34 +3655,55 @@ function renderBulkPreview(){
   updateBulkBtn();
   if(!n){
     prev.innerHTML='<div class="pv-empty">'+(document.getElementById('bulkText').value.trim()
-      ?'Goşgy tapylmady.<br>Her goşgyny <b>===</b> bilen aýryň — 1-nji setir ady, galany teksti.'
+      ?'Goşgy tapylmady.<br>Her goşgyny <b>===</b> bilen aýryň.'
       :'Tekst ýazylanda goşgular şu ýerde awtomat görkeziler')+'</div>';
     return;
   }
   const bad=bulkPoems.filter(function(p){ return bulkIssue(p); }).length;
   let html='<div class="bp-sum">'+n+' goşgy taýýar'+(bad?' · <span class="warn">'+bad+' sanysynda mesele bar ⚠</span>':' ✓')+'</div>';
+  if(bulkPoems.some(function(p){ return poemProblems(p.title,p.text).length; })) html+='<button class="btn btn-outline btn-sm" style="margin:0 0 10px;" onclick="bulkFixAll()">Ýalňyşlary özi düzetsin</button>';
   bulkPoems.forEach(function(p,i){
     const issue=bulkIssue(p);
     html+='<div class="bp-card'+(issue?' bad':'')+'">'+
       (p.section!==undefined?'<span class="bp-sec-tag">'+(String(p.section).trim()?'📂 '+esc(p.section):'📂 Razdelden çykýar')+'</span>':'')+
       '<div class="bp-top">'+
         '<span class="bp-num">'+(i+1)+'.</span>'+
-        '<input class="bp-title-in" value="'+esc(p.title).replace(/"/g,'&quot;')+'" onchange="bulkEditTitle('+i+',this.value)" title="Ady şu ýerde düzedip bolýar">'+
+        '<input class="bp-title-in" placeholder="'+esc(poemName({title:'',text:p.text})).replace(/"/g,'&quot;')+'" value="'+esc(hasRealTitle(p.title)?p.title:'').replace(/"/g,'&quot;')+'" onchange="bulkEditTitle('+i+',this.value)" title="Ady şu ýerde düzedip bolýar">'+
         '<div class="bp-acts">'+
+          (hasRealTitle(p.title)?'<button onclick="bulkNoTitle('+i+')" title="Birinji setir ady däl, goşgynyň setiri">Atsyz</button>'
+            :'<button onclick="bulkFirstAsTitle('+i+')" title="Birinji setir — goşgynyň ady">1-nji setir ady</button>')+
           (i>0?'<button onclick="mergeBulk('+i+')" title="Öňki goşga birleşdir">⬆</button>':'')+
           '<button onclick="removeBulk('+i+')" title="Sanawdan aýyr">✕</button>'+
         '</div>'+
       '</div>'+
-      '<div class="bp-ex">'+esc(stripMk(p.text).slice(0,110))+'</div>'+
+      '<div class="bp-ex">'+esc(listPreview(p.text))+'</div>'+
       '<div class="bp-meta">'+p.text.split('\n').filter(function(l){ return l.trim(); }).length+' setir'+(issue?' · <span class="err-t">'+issue+'</span>':'')+'</div>'+
     '</div>';
   });
   prev.innerHTML=html;
 }
 // bulkPoems massiwini yzyna tekste öwürmek (razdel bellikleri saklanýar)
+// Adyň aşagyndaky boş setir «bu — ady» diýen anyk alamat, `* * *` bolsa «atsyz».
+function bulkBlock(p){ return (p.title||NO_TITLE)+'\n\n'+p.text; }
+// Birinji setiri adyndan yzyna, tekstiň başyna geçirýär.
+function bulkNoTitle(i){
+  const p=bulkPoems[i]; if(!p) return;
+  p.text=p.title+'\n'+p.text; p.title=NO_TITLE;
+  serializeBulk(); renderBulkPreview();
+}
+function bulkFixAll(){
+  bulkPoems.forEach(function(p){ p.title=fixTitle(fixChars(p.title)); p.text=fixSpaces(fixAuthor(fixChars(p.text))); });
+  serializeBulk(); renderBulkPreview(); toast('Düzedildi','ok');
+}
+function bulkFirstAsTitle(i){
+  const p=bulkPoems[i]; if(!p) return;
+  const l=p.text.split('\n'); if(l.length<2) return;
+  p.title=stripMk(l[0]).trim(); p.text=l.slice(1).join('\n').replace(/^\s*\n/,'');
+  serializeBulk(); renderBulkPreview();
+}
 function serializeBulk(){
   document.getElementById('bulkText').value=bulkPoems.map(function(p){
-    return (p.section!==undefined?('@razdel'+(String(p.section).trim()?' '+p.section:'')+'\n'):'')+p.title+'\n'+p.text;
+    return (p.section!==undefined?('@razdel'+(String(p.section).trim()?' '+p.section:'')+'\n'):'')+bulkBlock(p);
   }).join('\n===\n');
 }
 function bulkEditTitle(i,v){
@@ -2445,7 +3714,7 @@ function bulkEditTitle(i,v){
 // i-nji goşgyny öňki (i-1) goşga birleşdirmek
 function mergeBulk(i){
   if(i<=0||i>=bulkPoems.length) return;
-  bulkPoems[i-1].text += '\n\n' + bulkPoems[i].title + '\n' + bulkPoems[i].text;
+  bulkPoems[i-1].text += '\n\n' + (hasRealTitle(bulkPoems[i].title)?bulkPoems[i].title+'\n':'') + bulkPoems[i].text;
   bulkPoems.splice(i,1);
   serializeBulk(); renderBulkPreview();
   toast('Birleşdirildi — '+bulkPoems.length+' goşgy galdy','ok');
@@ -2476,7 +3745,7 @@ async function saveBulk(){
     const r=await api('?action=bulkPoems','POST',{ poetId:poetId, poems:bulkPoems });
     let msg=r.addedCount+' goşgy goşuldy';
     if(r.duplicateCount>0) msg+=' · '+r.duplicateCount+' sanysy gaýtalanýandygy üçin goşulmady';
-    toast(msg,'ok'); markChanged();
+    toast(msg,'ok'); if(r.addedCount) markChanged(poetId);
     delete poemsCache[poetId];
     if(r.duplicateCount>0){
       const w=document.getElementById('bulkDupWarn');
@@ -2512,7 +3781,7 @@ async function handleDocxFile(ev){
       return;
     }
     // Normallaşdyrylan formatda textarea doldurmak (title\ntext\n===)
-    document.getElementById('bulkText').value=poems.map(p=>p.title+'\n'+p.text).join('\n===\n');
+    document.getElementById('bulkText').value=poems.map(bulkBlock).join('\n===\n');
     status.textContent='✓ '+poems.length+' goşgy tapyldy';
     toast(poems.length+' goşgy tapyldy — öňsynde barlaň','ok');
     bulkPoems=parseBulkText(document.getElementById('bulkText').value);
@@ -2616,13 +3885,221 @@ function splitDocxPoems(text){
       prev.merged=(prev.merged||0)+1;
     } else {
       if(block.length<2) continue; // ilkinji blok ýeke setir bolsa goşgy däl
-      const title=block[0].replace(/\*\*/g,'').replace(/\*/g,'').trim();
-      const txt=block.slice(1).join('\n').trim();
+      const r=splitTitle(block), title=r.title, txt=r.text;
       if(!title||!txt) continue;
       poems.push({ title, text: txt });
     }
   }
   return poems;
+}
+
+// ═══════════════════════ PAÝLAŞYLÝAN FAÝL (.bulak) ═══════════════════════
+// Faýl şu ýerde, brauzerde ýasalýar we möhürlenýär. Möhür (gizlin açar) enjamda
+// galýar: serwere iberilmeýär we brauzerden yzyna çykaryp bolmaýar
+// (`extractable:false`). Düzüm `lib/data/catalog_package.dart` bilen birmeňzeş;
+// açyk açar bilen surat sanawynyň deňligini `test/panel_share_file_test.dart` barlaýar.
+const SHARE_PUBLIC_KEY='MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAsUCTxPwBuzGolcJJrHKBFo+qMzbl4+iJgiU+00y4nXYdUzXo1W0lGmlC5igkYK61LY16bRUC6wVmQWnphpukDoBeqz0mENc0Qwf8exsLJmY8XvJpN3OQu0bDVcTzg3vtDlgP7cIPlj/9o4ibDeWUscTIVgmMk8XC2HHEn0v509IFlj+LpbCsazw9XIn92rQ1zsx5Oz0Hgl8m/55ZQBKl22vviqfJ4YH5VDURjKBGrQPik0ZxdX8kFwm/zbnsUGSlCsUi17gKGcPtjnA/jQqRiQ2HrXtnk9DQrkJ4bYwNts4fv3fnLHwjIkqSSR2oCBe9Bra6Chb6PVSF52qIsqaEz4W2t9vFmnTGiTTLfJGkc3Xxf3LE1cIX25gIXZ2/syFOvu0H5ul2DMtDwym7dhxZGqRpI+n6JJxa+NilDIciWWgAl7UuTIennKms18wOt7VmBJeR670L98mD1hUw/Kxv9ve3o8Sm+UZf0x0GyrBpBl6HZfLJX8g3ORjoNkgb3SbhAgMBAAE=';
+// Programmada eýýäm bar suratlar — faýla salynmaýar.
+const SHARE_BASE_IMAGES=new Set(['1785032104618_A4616793-E877-4DA1-8FC7-1EC00790C7D2.jpeg','1785680906931_230344f0-e763-4618-94b2-fe69341318d4.jpg','1785716968360_ahmet_gurbannepesow.jpg','1785948801277_8531997bef5877b7107c00cd8838c8595876d75c.png','1786052641447_d09a03a0e13c4e471912714e1237db1c4dae4074.jpeg','1787404304490_33615a89dfd61294318c306723dd2f80686c0b88.jpeg','1787419194078_Suray_Babanyyazowa1.jpg','1787421032646_Rejepgeldi_Mejikow__1_.jpg','1787448036571_Ashyr_Hanow.JPG','1788003881338_mukam_muhamow.jpg','1788003967373_kakamyrat_rejebow.jpg','1788011742374_Matgurban_Matgurbanow.jpg','1788011837719_Go_myrat_Orazberdi_ew__1_.png','1788041395828_uzuk_nowruzowa.jpg','1788042433005_mahrijemal_nowruzowa__1_.jpg','1788661514138_mane_baba_upscaled.png','1788661638263_gurbanaly_magrupy_upscaled.png','1788863381983_4AE6C98A-6183-46E0-86DE-DE70EA03D115.png','1790213144042_Sahy_Owezow.webp','1790856657284_Myrat_Talyby.webp','1790857303091_Dostma_mmet.webp','1790866985027_zynhary.webp','1797059388267_Aygul_Garayeva.png','1797062696587_208f34fc19981f9f89425ba98937b2f0.webp','annasoltan_kekilowa.png','atajan_annaberdiyew.png','atamyrat_atabayew.jpg','berdinazar_hudaynazarow.png','chary_yegenmyradow.png','dowlet_orazsahedow.jpg','eziz_amannazarow.jpg','gurbanaly_magrupy.jpg','gurbandurdy_orazow.png','gurbandurdy_zelili.png','gurbannazar_ezizow.png','halyl_kulyyew.png','italmaz_akmyradow.png','italmaz_nuryyew.jpg','kakamyrat_atayew.jpg','kemine.png','kerim_gurbannepesow.jpg','makhtumkuli.png','maksatmyrat_charyyew.png','mammetnazar_babanazarow.jpg','mataji.png','mollanepes.png','muhammedowez_arrykow.png','myrat_gurbanow.jpg','no_image.png','nobatguly_rejepow.png','nury_sakcyyew.jpg','sadi_sadiyew.jpg','seydi.png','seyitmyrat_geldiyew.jpg','shahribossan_geldimammedowa.png','taymaz_seyidow.png','yusup_meredow.jpg']);
+let shareBlob=null, shareName='', shareBusy=false;
+
+function b64Bytes(s){ return Uint8Array.from(atob(s),c=>c.charCodeAt(0)); }
+function bytesB64(u){ let s=''; for(let i=0;i<u.length;i+=32768) s+=String.fromCharCode.apply(null,u.subarray(i,i+32768)); return btoa(s); }
+function joinBytes(list){
+  const out=new Uint8Array(list.reduce((n,a)=>n+a.length,0));
+  let at=0; list.forEach(a=>{ out.set(a,at); at+=a.length; });
+  return out;
+}
+function shareSupported(){ return !!(window.crypto&&crypto.subtle&&window.indexedDB&&window.CompressionStream); }
+
+// ----- Möhür: diňe şu enjamyň brauzerinde -----
+function sealDb(mode,run){
+  return new Promise((res,rej)=>{
+    const open=indexedDB.open('bulakSeal',1);
+    open.onupgradeneeded=()=>open.result.createObjectStore('keys');
+    open.onerror=()=>rej(open.error);
+    open.onsuccess=()=>{
+      const db=open.result, tx=db.transaction('keys',mode), rq=run(tx.objectStore('keys'));
+      tx.oncomplete=()=>{ db.close(); res(rq.result); };
+      tx.onerror=tx.onabort=()=>{ db.close(); rej(tx.error); };
+    };
+  });
+}
+const sealGet=()=>sealDb('readonly',s=>s.get('seal'));
+const sealPut=k=>sealDb('readwrite',s=>s.put(k,'seal'));
+const sealDelete=()=>sealDb('readwrite',s=>s.delete('seal'));
+
+const RSA_ALG={name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'};
+function sharePublicKey(){ return crypto.subtle.importKey('spki',b64Bytes(SHARE_PUBLIC_KEY),RSA_ALG,true,['verify']); }
+
+async function importSeal(text){
+  const m=/-----BEGIN PRIVATE KEY-----([A-Za-z0-9+\/=\s]+)-----END PRIVATE KEY-----/.exec(text);
+  if(!m) throw new Error('Bu möhür faýly däl. «bulak_file_sign.pem» faýlyny saýlaň.');
+  let key;
+  try{ key=await crypto.subtle.importKey('pkcs8',b64Bytes(m[1].replace(/\s/g,'')),RSA_ALG,false,['sign']); }
+  catch(e){ throw new Error('Möhür faýly zaýalanypdyr.'); }
+  // Programma diňe bir möhüri tanaýar — başgasy bilen ýasalan faýl açylmazdy.
+  const probe=new TextEncoder().encode('bulak');
+  const sig=await crypto.subtle.sign(RSA_ALG,key,probe);
+  if(!await crypto.subtle.verify(RSA_ALG,await sharePublicKey(),sig,probe)) throw new Error('Bu başga möhür. Programma ony tanamaýar.');
+  return key;
+}
+
+// ----- Faýly ýasamak -----
+async function gzipBytes(u){
+  return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+}
+async function sealCatalog(catalog,privateKey){
+  const pub=await sharePublicKey();
+  const jwk=await crypto.subtle.exportKey('jwk',pub);
+  const n=b64Bytes(jwk.n.replace(/-/g,'+').replace(/_/g,'/'));
+  const hex=Array.from(n,b=>b.toString(16).padStart(2,'0')).join('').replace(/^0+/,'');
+  const te=new TextEncoder();
+  const mac=await crypto.subtle.importKey('raw',te.encode(hex),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const aes=await crypto.subtle.importKey('raw',await crypto.subtle.sign('HMAC',mac,te.encode('bulak-catalog-v2')),'AES-CTR',false,['encrypt']);
+  const zip=await gzipBytes(te.encode(JSON.stringify(catalog)));
+  const pad=16-zip.length%16;
+  const iv=crypto.getRandomValues(new Uint8Array(16));
+  const enc=await crypto.subtle.encrypt({name:'AES-CTR',counter:iv,length:128},aes,joinBytes([zip,new Uint8Array(pad).fill(pad)]));
+  const prefix=new Uint8Array([0x42,0x55,0x4C,0x41,0x4B,0x44,0x42,2]); // BULAKDB, görnüş 2
+  const body=joinBytes([iv,new Uint8Array(enc)]);
+  const signed=joinBytes([prefix,body]);
+  const sig=new Uint8Array(await crypto.subtle.sign(RSA_ALG,privateKey,signed));
+  if(!await crypto.subtle.verify(RSA_ALG,pub,sig,signed)) throw new Error('Möhür gabat gelmedi');
+  return joinBytes([prefix,sig,body]);
+}
+
+/// Täze şahyryň suraty. Uly surat kiçeldilýär — faýl elden-ele ýeňil geçsin.
+async function shareImage(name){
+  const r=await api('?action=imageUrl&imagePath='+encodeURIComponent(name));
+  if(!/^data:/.test(r.dataUrl||'')) throw new Error('Surat aşa uly ýa-da okalmady: '+name);
+  const raw=b64Bytes(r.dataUrl.split(',')[1]);
+  if(raw.length<=250000) return raw;
+  const img=new Image(); img.src=r.dataUrl;
+  try{ await img.decode(); }catch(e){ throw new Error('Surat açylmady: '+name); }
+  const k=Math.min(1,1000/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement('canvas');
+  c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
+  const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+  const small=await new Promise(res=>c.toBlob(res,'image/jpeg',0.86));
+  return small&&small.size<raw.length ? new Uint8Array(await small.arrayBuffer()) : raw;
+}
+
+async function buildShareFile(privateKey,onProgress){
+  const info=await api('?action=shareInfo');
+  if(!info.poets||!info.poets.length) throw new Error('Şahyr sanawy boş');
+  const imageName=p=>{ const n=String(p.imagePath||'').trim().split('/').pop(); return n==='no_image.png'?'':n; };
+
+  // Serweriň bir jogaby aşa ulalmaz ýaly goşgular bölek-bölek alynýar.
+  const batches=[]; let cur=[], size=0;
+  info.poets.forEach(p=>{
+    const n=p.poemCount||50;
+    if(cur.length&&(cur.length>=8||size+n>500)){ batches.push(cur); cur=[]; size=0; }
+    cur.push(p.id); size+=n;
+  });
+  if(cur.length) batches.push(cur);
+
+  const poems={}; let next=0, done=0;
+  await Promise.all([0,1,2].map(async()=>{
+    while(next<batches.length){
+      const ids=batches[next++];
+      Object.assign(poems,(await api('?action=sharePoems&ids='+encodeURIComponent(ids.join(',')))).poems);
+      done+=ids.length; onProgress(done/info.poets.length*0.85);
+    }
+  }));
+
+  let poemCount=0;
+  const list=info.poets.map(p=>{
+    const own=poems[p.id];
+    // Ýarym faýl hiç haçan berilmeýär.
+    if(!Array.isArray(own)||(!own.length&&p.poemCount>0)) throw new Error('«'+p.fullName+'» şahyryň goşgulary okalmady. Gaýtadan synanyşyň.');
+    poemCount+=own.length;
+    const name=imageName(p);
+    return Object.assign({},p,{ imagePath:name?'assets/images/'+name:'', poemCount:own.length, poems:own });
+  });
+  const images={};
+  for(const name of new Set(info.poets.map(imageName))){
+    if(name&&!SHARE_BASE_IMAGES.has(name)) images[name]=bytesB64(await shareImage(name));
+  }
+  onProgress(0.92);
+  // Ýygnalýan wagty kimdir biri panelde bir zat üýtgeden bolsa, içi garyşyk bolardy.
+  const after=await api('?action=shareInfo');
+  if(after.md5!==info.md5){ const e=new Error('Şu wagt baza üýtgedi'); e.changed=true; throw e; }
+
+  const at=new Date(info.modified);
+  const bytes=await sealCatalog({ updatedAt:at.toISOString(), imprint:'meta:'+info.md5, poets:list, images:images },privateKey);
+  onProgress(1);
+  return { bytes, at, poets:list.length, poems:poemCount };
+}
+
+// ----- Penjire -----
+function shareRender(html,foot){
+  document.getElementById('shareBody').innerHTML=html;
+  document.getElementById('shareFoot').innerHTML=foot||'';
+}
+function closeShare(){ if(!shareBusy) document.getElementById('shareOverlay').classList.remove('open'); }
+async function openShare(){
+  document.getElementById('shareOverlay').classList.add('open');
+  if(shareBusy) return;
+  if(!shareSupported()){ shareRender('<p class="share-p">Bu brauzer faýl ýasap bilmeýär. Chrome ýa-da Safari-niň täze wersiýasynda, https salgydan açyň.</p>'); return; }
+  let key=null;
+  try{ key=await sealGet(); }catch(e){}
+  if(key) makeShareFile(key); else askSeal();
+}
+function askSeal(error){
+  shareRender('<p class="share-p"><b>Möhür faýlyny saýlaň</b><br>«bulak_file_sign.pem» — diňe bir gezek soralýar. Ol şu enjamda galýar, serwere iberilmeýär.</p>'+
+    (error?'<p class="share-err">'+esc(error)+'</p>':''),
+    '<button class="btn btn-gold" onclick="document.getElementById(\'sealInput\').click()">Möhüri saýla</button>');
+}
+async function onSealPicked(ev){
+  const f=ev.target.files[0]; ev.target.value='';
+  if(!f) return;
+  try{
+    if(f.size>20000) throw new Error('Bu möhür faýly däl. «bulak_file_sign.pem» faýlyny saýlaň.');
+    const key=await importSeal(await f.text());
+    try{ await sealPut(key); }catch(e){ toast('Möhür ýatda saklanmady, indiki gezek ýene soralar','err'); }
+    // Brauzer ýer boşadanda möhüri pozmasyn.
+    try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+    makeShareFile(key);
+  }catch(e){ askSeal(e.message); }
+}
+async function removeSeal(){
+  if(!await askConfirm('Möhür şu enjamdan aýrylsynmy?<br><span style="font-size:12px;color:var(--ink-soft);">Indiki gezek faýl almak üçin möhür faýlyny ýene saýlamaly bolar.</span>',{okText:'Hawa, aýyr',icon:'🔏'})) return;
+  try{ await sealDelete(); toast('Möhür şu enjamdan aýryldy','ok'); askSeal(); }
+  catch(e){ toast('Möhür aýrylmady','err'); }
+}
+const SEAL_REMOVE_BTN='<button class="btn btn-ghost btn-sm" onclick="removeSeal()">Möhüri şu enjamdan aýyr</button>';
+async function makeShareFile(key){
+  if(shareBusy) return;
+  shareBusy=true; shareBlob=null;
+  shareRender('<p class="share-p">Iň täze goşgular ýygnalýar…</p><div class="share-bar"><i id="shareProg"></i></div>');
+  const prog=v=>{ const el=document.getElementById('shareProg'); if(el) el.style.width=Math.round(v*100)+'%'; };
+  try{
+    let r;
+    for(let i=0;;i++){
+      try{ r=await buildShareFile(key,prog); break; }
+      catch(e){ if(!e.changed) throw e; if(i>=2) throw new Error('Baza şu wagt üýtgedilýär. Biraz garaşyp, gaýtadan synanyşyň.'); }
+    }
+    shareName='Bulak_'+r.at.getFullYear()+'-'+pad2(r.at.getMonth()+1)+'-'+pad2(r.at.getDate())+'.bulak';
+    shareBlob=new Blob([r.bytes],{type:'application/octet-stream'});
+    shareRender('<p class="share-p"><b>Faýl taýýar</b><br>'+esc(shareName)+'<br>'+r.poets+' şahyr, '+r.poems.toLocaleString()+' goşgy · '+(shareBlob.size/1048576).toFixed(1)+' MB</p>',
+      SEAL_REMOVE_BTN+'<div style="display:flex;gap:10px;flex-wrap:wrap;">'+
+      (shareCan()?'<button class="btn btn-outline" onclick="downloadShare()">Ýükle</button><button class="btn btn-gold" onclick="sendShare()">Paýlaş</button>'
+        :'<button class="btn btn-gold" onclick="downloadShare()">Faýly ýükle</button>')+'</div>');
+  }catch(e){
+    shareRender('<p class="share-err">'+esc(e.message||'Faýl ýasalmady')+'</p>',SEAL_REMOVE_BTN+'<button class="btn btn-gold" onclick="openShare()">Gaýtadan synanyş</button>');
+  }finally{ shareBusy=false; }
+}
+function shareFileObj(){ return new File([shareBlob],shareName,{type:'application/octet-stream'}); }
+function shareCan(){ try{ return !!(navigator.canShare&&navigator.canShare({files:[shareFileObj()]})); }catch(e){ return false; } }
+async function sendShare(){
+  try{ await navigator.share({files:[shareFileObj()]}); }
+  catch(e){ if(e.name!=='AbortError') downloadShare(); }
+}
+function downloadShare(){
+  const a=document.createElement('a'), url=URL.createObjectURL(shareBlob);
+  a.href=url; a.download=shareName; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 
 // ----- KLAWIATURA GYSGA ÝOLLARY -----
@@ -2646,6 +4123,8 @@ document.addEventListener('keydown', function(e){
   }
   else if(e.key==='Escape'){
     if(overlayOpen('cfOverlay')) cfDone(false);
+    else if(overlayOpen('shareOverlay')) closeShare();
+    else if(overlayOpen('diffOverlay')) closeDiff();
     else if(overlayOpen('poemOverlay')) closePoemEditor();
     else if(overlayOpen('bulkOverlay')) closeBulk();
     else if(overlayOpen('poetOverlay')) closePoetEditor();
