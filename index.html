@@ -234,8 +234,30 @@
   .hero-status.done { background:#FDECEC; color:var(--danger); }
   .hero-status.off { background:#EEE; color:#888; }
   .hero-card { padding: 18px 20px; margin-bottom: 14px; }
-  .hero-img-prev { min-height: 72px; background: var(--bg-warm); border: 1.5px dashed var(--gold-line); border-radius: 12px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
-  .hero-img-prev img { width:100%; height:88px; object-fit:cover; display:block; }
+  /* Banneriň görnüşi — programmadaky `HomeBannerCard` bilen birmeňzeş. */
+  .hb-pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(272px,1fr)); gap:12px; margin-bottom:16px; }
+  .hb-pair figcaption { font-size:12px; font-weight:600; color:var(--ink-soft); margin-bottom:5px; }
+  .hb { --s:#FFFDF8; --e:#F6EDDA; --i:#1C1B1A; --g:#A8834A; --t:#85622C; position:relative; height:226px; border-radius:20px; overflow:hidden; border:1px solid color-mix(in srgb,var(--g) 38%,transparent); background:linear-gradient(135deg,var(--s),var(--e)); color:var(--i); display:flex; flex-direction:column; font-family:'Source Serif 4',Georgia,'Times New Roman',serif; }
+  .hb.dark { --s:#211D16; --e:#2B2419; --i:#EDE6D8; --g:#D4AF5F; --t:#D4AF5F; }
+  .hb svg { fill:none; stroke:var(--g); stroke-linecap:round; stroke-linejoin:round; flex:none; display:block; }
+  .hb-lab { display:flex; align-items:center; gap:8px; font-size:11.5px; font-weight:600; letter-spacing:2px; color:var(--t); min-width:0; }
+  .hb-lab span, .hb-cta span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hb-body { flex:1; min-height:0; display:flex; gap:12px; padding:15px 17px 10px; }
+  .hb-text { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .hb-bar { margin:auto 0; padding-left:13px; background:linear-gradient(var(--g) 60%,transparent) left/2px 100% no-repeat; }
+  .hb b { font-size:17px; line-height:1.25; font-weight:600; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+  .hb p { font-size:13px; line-height:1.4; opacity:.8; margin-top:3px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+  .hb-art { width:29%; flex:none; display:flex; align-items:center; justify-content:center; }
+  .hb-art img { width:100%; aspect-ratio:.76; object-fit:cover; border-radius:11px; border:1px solid var(--g); }
+  .hb-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 17px; height:46px; border-top:1px solid color-mix(in srgb,var(--g) 26%,transparent); }
+  .hb-cta { font-size:13.5px; font-weight:600; color:var(--t); display:flex; gap:7px; min-width:0; }
+  .hb-wide { flex:1; min-height:0; position:relative; }
+  .hb-wide img { width:100%; height:100%; object-fit:cover; display:block; }
+  .hb.dark .hb-wide::after { content:''; position:absolute; inset:0; background:rgba(23,19,12,.18); }
+  .hb-wide .hb-lab { position:absolute; z-index:1; left:10px; top:10px; max-width:calc(100% - 20px); background:var(--s); border-radius:20px; padding:3px 10px 3px 8px; font-size:9.5px; }
+  .hb-low { padding:7px 17px 13px; } .hb-low b { font-size:15px; -webkit-line-clamp:1; } .hb-low p { font-size:12px; margin:0; -webkit-line-clamp:1; }
+  .hb-low .hb-foot { margin:2px 0 0; height:auto; border:0; }
+  .hero-tip { font-size:12px; color:var(--ink-soft); line-height:1.5; margin-top:6px; }
 
   .mk-bar { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
   .mk-btn { background: var(--bg-warm); border: 1px solid var(--line); border-radius: 8px; padding: 6px 11px; font-size: 12.5px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 5px; }
@@ -969,10 +991,11 @@
   <div class="view" id="viewHero">
     <div class="inner-wrap" style="max-width:720px;">
       <div class="section-title serif">Baş sahypa slaýdlary</div>
-      <p style="color:var(--ink-soft);font-size:13.5px;line-height:1.6;margin:-4px 0 18px;">Günüň goşgusy hemişe birinji durýar, yzyndan iň köp 2 slaýd görünýär. Möhleti gutaran slaýd özi aýrylýar.</p>
+      <p style="color:var(--ink-soft);font-size:13.5px;line-height:1.6;margin:-4px 0 18px;">Günüň şygry hemişe birinji durýar, yzyndan iň köp 2 slaýd görünýär. Möhleti gutaran slaýd özi aýrylýar. Internetsiz okyjylara paýlaşylýan «.bulak» faýly bilen barýar.</p>
       <div id="heroLiveWarn" style="display:none;background:#FFF4E5;border:1px solid #F3D19E;color:#8A5A12;border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:14px;"></div>
       <div id="heroList"></div>
       <input type="file" id="heroImgFile" accept="image/*" style="display:none;">
+      <datalist id="heroKinds"><option value="REKLAMA"><option value="BÄSLEŞIK"><option value="TÄZELIK"><option value="BILDIRIŞ"><option value="TÄZE KITAP"><option value="DUŞUŞYK"></datalist>
       <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
         <button class="btn btn-outline" onclick="addHeroSlide()">+ Slaýd goş</button>
         <button class="btn btn-gold" id="heroSaveBtn" onclick="saveHeroSlides()">Ýatda sakla we görkez</button>
@@ -1496,11 +1519,13 @@ const RU={"Panel özi düzedip bilýär":"Панель исправит сама
 "Gysga":"Короткая",
 "Giňişleýin":"Подробная",
 "Surat nähili dursun":"Как показать картинку",
-"Kartany doldur":"На всю карточку",
-"Sag tarap":"Справа",
+"Inli, ýokarda":"Широкая, сверху",
+"Dik, sag tarapda":"Вертикальная, справа",
+"Inli surat 1200 × 520, dik surat 760 × 1000 piksel bolsa kesilmeýär. Surat goýmasaň, belgä görä şekil çykýar.":"Широкая картинка 1200 × 520 и вертикальная 760 × 1000 не обрезаются. Без картинки появится рисунок по метке.",
+"Gündiz":"День",
+"Gije":"Ночь",
+"banner":"баннер(а)",
 "Esasy surat":"Главная картинка",
-"Surat bar":"Картинка есть",
-"Heniz surat ýok":"Картинки пока нет",
 "Surat ýükle":"Загрузить картинку",
 "Goşmaça surat":"Дополнительная картинка",
 "Esasyny aýyr":"Убрать главную",
@@ -1844,7 +1869,7 @@ const RU={"Panel özi düzedip bilýär":"Панель исправит сама
 "Bildiriş iber":"Отправить уведомление",
 "Aýyr":"Убрать",
 "Baş sahypa slaýdlary":"Слайды главной страницы",
-"Günüň goşgusy hemişe birinji durýar, yzyndan iň köp 2 slaýd görünýär. Möhleti gutaran slaýd özi aýrylýar.":"Стих дня всегда первый, за ним видно не больше 2 слайдов. Слайд с истёкшим сроком убирается сам.",
+"Günüň şygry hemişe birinji durýar, yzyndan iň köp 2 slaýd görünýär. Möhleti gutaran slaýd özi aýrylýar. Internetsiz okyjylara paýlaşylýan «.bulak» faýly bilen barýar.":"Стих дня всегда первый, за ним видно не больше 2 слайдов. Слайд с истёкшим сроком убирается сам. Читателям без интернета приходит с файлом «.bulak».",
 "+ Slaýd goş":"+ Добавить слайд",
 "Entek ýatda saklanmady":"Ещё не сохранено",
 "Neşir edilende düzedişler ýama bolup programma gidýär.":"После публикации правки попадут в приложение.",
@@ -3040,6 +3065,52 @@ function heroKindLabel(s){
   if(low==='promo'||low==='ad') return 'REKLAMA';
   return k;
 }
+const HERO_EMBLEM={"megaphone":["M12 27V37Q12 39 14 39H20L46 50V14L20 25H14Q12 25 12 27ZM19 39L23 52H29L26 42","M20 25V39M52 26Q55 32 52 38M56.5 20Q62 32 56.5 44"],"trophy":["M20 10H44V26C44 35 38 40 32 40C26 40 20 35 20 26ZM20 15H11C11 24 14 29 21 30M44 15H53C53 24 50 29 43 30M32 40V48M19 54H45","M24 54C24 50 27 48 32 48C37 48 40 50 40 54M32 16.5L34.3 21.3L39.5 22L35.7 25.6L36.6 30.8L32 28.3L27.4 30.8L28.3 25.6L24.5 22L29.7 21.3Z"],"bell":["M14 45C18 41 18 36 18 29C18 20 24 14 32 14C40 14 46 20 46 29C46 36 46 41 50 45ZM32 14V9M27 50C28 54 36 54 37 50","M11 19C8 23 7.5 28 9 32M53 19C56 23 56.5 28 55 32M25 30C25 25 27 22 31 21"],"news":["M10 14H46V46C46 50 49 52 51 52H16C12 52 10 50 10 46ZM46 24H55V47C55 50 53 52 51 52","M16 21H28V33H16ZM33 22H40M33 27.5H40M33 33H40M16 39.5H40M16 45.5H40"],"book":["M32 18C27 13 18 12 8 14V48C18 46 27 47 32 52C37 47 46 46 56 48V14C46 12 37 13 32 18ZM32 18V52","M14 22C19 21.5 23 22 27 24M14 30C19 29.5 23 30 27 32M14 38C19 37.5 23 38 27 40M50 22C45 21.5 41 22 37 24M50 30C45 29.5 41 30 37 32M50 38C45 37.5 41 38 37 40"],"calendar":["M15 15H49Q53 15 53 19V49Q53 53 49 53H15Q11 53 11 49V19Q11 15 15 15ZM11 26H53M22 9V20M42 9V20","M32 31L34.4 36.2L40 36.9L35.9 40.8L36.9 46.4L32 43.7L27.1 46.4L28.1 40.8L24 36.9L29.6 36.2Z"]};
+// Şekilleriň saýlanyşy we çyzgylary `lib/widgets/home_banner_card.dart` bilen
+// birmeňzeş bolmaly (`test/panel_share_file_test.dart` barlaýar).
+function heroEmblem(label){
+  const l=label.toLowerCase(), has=function(w){ return w.some(function(x){ return l.indexOf(x)>=0; }); };
+  if(has(['bäsleşik','basleşik','ýaryş','baýrak'])) return 'trophy';
+  if(has(['kitap','neşir'])) return 'book';
+  if(has(['duşuşyk','çäre','ýatlat','ýubileý','baýram','agşam'])) return 'calendar';
+  if(has(['täze','habar'])) return 'news';
+  if(has(['reklama','arzanlad'])) return 'megaphone';
+  return 'bell';
+}
+const HERO_GLYPH={
+  url:'M14 4H20V10M20 4L11 13M17 14V19Q17 20 16 20H5Q4 20 4 19V8Q4 7 5 7H10',
+  poet:'M12 12A4 4 0 1 0 12 4A4 4 0 1 0 12 12ZM4.5 20C5 16 8 14.5 12 14.5C16 14.5 19 16 19.5 20',
+  book:'M12 7C10 5 7 4.5 3.5 5V18.5C7 18 10 18.5 12 20.5C14 18.5 17 18 20.5 18.5V5C17 4.5 14 5 12 7ZM12 7V20.5',
+  page:'M6 3.5H14.5L18.5 7.5V20.5H6ZM14.5 3.5V7.5H18.5M9 11.5H15.5M9 14.5H15.5M9 17.5H13'
+};
+const HERO_CTA='Giňişleýin tanyş';
+function heroCta(s){ const c=String(s.cta||'').replace(/→/g,'').trim(); return !c||c==='Oka'||c==='Seret'?HERO_CTA:c; }
+function heroCardHtml(s,dark){
+  const label=heroKindLabel(s), em=HERO_EMBLEM[heroEmblem(label)], poet=!s.image&&s.poetId?poets.find(function(p){ return p.id===s.poetId; }):null;
+  const photo=s.image||(poet&&poet.imagePath&&!/no_image/.test(poet.imagePath)?poet.imagePath:'');
+  const glyph=HERO_GLYPH[{url:'url',poet:'poet',poem:'book',featured:'book',dictionary:'book'}[s.linkType]||'page'];
+  const small=function(px){ return '<svg viewBox="0 0 64 64" width="'+px+'" height="'+px+'"><path stroke-width="4" d="'+em[0]+'"/></svg>'; };
+  const lab=function(px){ return '<div class="hb-lab">'+small(px)+'<span>'+esc(label.toUpperCase())+'</span></div>'; };
+  const text='<b>'+esc(s.title||T('Sözbaşy'))+'</b>'+(s.teaser?'<p>'+esc(s.teaser)+'</p>':'');
+  const foot='<div class="hb-foot"><div class="hb-cta"><span>'+esc(heroCta(s))+'</span>→</div><svg viewBox="0 0 24 24" width="21" height="21"><path stroke-width="1.5" d="'+glyph+'"/></svg></div>';
+  const img='<img data-himg="'+esc(photo)+'" alt="">';
+  return '<div class="hb'+(dark?' dark':'')+'">'+(s.image&&s.imageLayout!=='side'
+    ? '<div class="hb-wide">'+lab(16)+img+'</div><div class="hb-low">'+text+foot+'</div>'
+    : '<div class="hb-body"><div class="hb-text">'+lab(19)+'<div class="hb-bar">'+text+'</div></div><div class="hb-art">'+(photo?img:'<svg viewBox="0 0 64 64" width="100%"><path stroke-width="1.5" fill="var(--g)" fill-opacity=".1" d="'+em[0]+'"/><path stroke-width="1.2" stroke-opacity=".8" d="'+em[1]+'"/></svg>')+'</div></div>'+foot)+'</div>';
+}
+function heroPreview(card,s){
+  const box=card.querySelector('.hb-pair'); if(!box) return;
+  box.innerHTML='<figure><figcaption>'+T('Gündiz')+'</figcaption>'+heroCardHtml(s,false)+'</figure><figure><figcaption>'+T('Gije')+'</figcaption>'+heroCardHtml(s,true)+'</figure>';
+  box.querySelectorAll('[data-himg]').forEach(function(im){
+    const src=im.dataset.himg;
+    if(/^https?:/i.test(src)){ im.src=src; return; }
+    getImg(src,640).then(function(u){ if(u) im.src=u; });
+  });
+}
+function heroPreviewAll(){
+  const all=collectHeroFromDom();
+  document.querySelectorAll('#heroList .hero-card').forEach(function(card,i){ heroPreview(card,all[i]); });
+}
 function collectHeroFromDom(requireTitle){
   const cards=document.querySelectorAll('#heroList .hero-card');
   const out=[];
@@ -3057,7 +3128,7 @@ function collectHeroFromDom(requireTitle){
       teaser: (card.querySelector('[data-f=teaser]')?.value||'').trim(),
       subtitle: (card.querySelector('[data-f=teaser]')?.value||'').trim(),
       body: (card.querySelector('[data-f=body]')?.value||'').trim(),
-      cta: (card.querySelector('[data-f=cta]')?.value||'Oka →').trim()||'Oka →',
+      cta: (card.querySelector('[data-f=cta]')?.value||'').trim()||HERO_CTA,
       linkType: card.querySelector('[data-f=linkType]')?.value||'article',
       poetId: (card.querySelector('[data-f=poetId]')?.value||'').trim(),
       poemId: (card.querySelector('[data-f=poemId]')?.value||'').trim(),
@@ -3090,12 +3161,12 @@ function addHeroSlide(){
   const now=new Date();
   heroSlides.push({
     id:'hero-'+Date.now(),
-    kind:'BILDIRIŞ',
+    kind:'REKLAMA',
     title:'',
     subtitle:'',
     teaser:'',
     body:'',
-    cta:'Oka →',
+    cta:HERO_CTA,
     linkType:'article',
     poetId:'',
     poemId:'',
@@ -3129,7 +3200,11 @@ async function removeHeroSlide(id){
 }
 let heroSaved=[], heroIsDirty=false, heroLoaded=false;
 function heroMark(on){ heroIsDirty=on; document.getElementById('heroDirty').style.display=on?'':'none'; }
-['input','change'].forEach(ev=>document.getElementById('heroList').addEventListener(ev,()=>heroMark(true)));
+['input','change'].forEach(ev=>document.getElementById('heroList').addEventListener(ev,e=>{
+  heroMark(true);
+  const card=e.target.closest('.hero-card');
+  if(card) heroPreview(card,collectHeroFromDom().find(s=>s.id===card.getAttribute('data-id')));
+}));
 function heroPoetOpts(id){
   const l=poets.slice().sort((a,b)=>tkCompare(a.fullName,b.fullName));
   return T('<option value="">— Şahyr saýla —</option>')+(id&&!l.some(p=>p.id===id)?'<option value="'+esc(id)+'" selected>'+esc(id)+T(' (tapylmady)</option>'):'')+
@@ -3173,9 +3248,10 @@ function renderHeroList(){
         T('<div class="serif" style="font-size:16px;font-weight:600;">Slaýd ')+(i+1)+'</div>'+
         '<span class="hero-status '+st.cls+'">'+st.t+'</span>'+
       '</div>'+
+      '<div class="hb-pair"></div>'+
       '<div class="fl-row">'+
-        T('<div class="fl"><label>Kartadaky bellik (erkin ýaz)</label><input data-f="kind" type="text" maxlength="40" value="')+esc(heroKindLabel(s))+T('" placeholder="Meselem: Reklama, Bäsleşik, Ýatlatma"></div>')+
-        T('<div class="fl"><label>Düwme</label><input data-f="cta" type="text" value="')+esc(s.cta||'Oka →')+'"></div>'+
+        T('<div class="fl"><label>Kartadaky bellik (erkin ýaz)</label><input data-f="kind" type="text" list="heroKinds" maxlength="40" value="')+esc(heroKindLabel(s))+T('" placeholder="Meselem: Reklama, Bäsleşik, Ýatlatma"></div>')+
+        T('<div class="fl"><label>Düwme</label><input data-f="cta" type="text" value="')+esc(heroCta(s))+'"></div>'+
       '</div>'+
       T('<div class="fl"><label>Sözbaşy (kartada)</label><input data-f="title" type="text" value="')+esc(s.title||'')+T('" placeholder="Meselem: Magtymguly Pyragy"></div>')+
       T('<div class="fl"><label>Gysga tekst (kartada görünýär)</label><textarea data-f="teaser" placeholder="Bir-iki setir: aradan çykdy, bäsleşik, täze kitap..." style="min-height:72px;">')+esc(s.teaser||s.subtitle||'')+'</textarea></div>'+
@@ -3188,17 +3264,16 @@ function renderHeroList(){
           '</select></div>'+
         T('<div class="fl"><label>Surat nähili dursun</label>')+
           '<select data-f="imageLayout">'+
-            '<option value="fill"'+(layout==='fill'?' selected':'')+T('>Kartany doldur</option>')+
-            '<option value="side"'+(layout==='side'?' selected':'')+T('>Sag tarap</option>')+
+            '<option value="fill"'+(layout==='fill'?' selected':'')+T('>Inli, ýokarda</option>')+
+            '<option value="side"'+(layout==='side'?' selected':'')+T('>Dik, sag tarapda</option>')+
           '</select></div>'+
       '</div>'+
       T('<div class="fl"><label>Esasy surat</label>')+
-        '<div id="heroPrev-'+esc(s.id)+'" class="hero-img-prev">'+(s.image?T('<span style="font-size:12px;color:var(--ink-soft);">Surat bar</span>'):T('<span style="font-size:12px;color:var(--ink-soft);">Heniz surat ýok</span>'))+'</div>'+
-        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">'+
           '<button type="button" class="btn btn-outline btn-sm" onclick="pickHeroImage(\''+esc(s.id)+T('\',false)">Surat ýükle</button>')+
           '<button type="button" class="btn btn-outline btn-sm" onclick="pickHeroImage(\''+esc(s.id)+T('\',true)">Goşmaça surat</button>')+
           (s.image?'<button type="button" class="btn btn-ghost btn-sm" onclick="clearHeroImage(\''+esc(s.id)+T('\')">Esasyny aýyr</button>'):'')+
-        '</div></div>'+
+        '</div>'+T('<div class="hero-tip">Inli surat 1200 × 520, dik surat 760 × 1000 piksel bolsa kesilmeýär. Surat goýmasaň, belgä görä şekil çykýar.</div>')+'</div>'+
       T('<div class="fl"><label>Basylanda nire gitmeli</label>')+
         '<select data-f="linkType" onchange="toggleHeroLinkFields(this)">'+
           '<option value="article"'+(link==='article'?' selected':'')+T('>Habar sahypasy (gysga / giňişleýin)</option>')+
@@ -3236,7 +3311,7 @@ function renderHeroList(){
     '</div>';
   }).join('');
   wrap.querySelectorAll('.hero-card').forEach(c=>{ const x=heroSlides.find(s=>s.id===c.getAttribute('data-id')); if(x&&x.linkType==='poem') heroFillPoems(c,x.poemId); });
-  hydrateHeroImages();
+  heroPreviewAll();
 }
 function toggleHeroLinkFields(sel){
   const card=sel.closest('.hero-card');
@@ -3272,10 +3347,12 @@ async function onHeroImagePicked(ev){
   heroSlides=collectHeroFromDom();
   const reader=new FileReader();
   reader.onload=async()=>{
-    const base64=String(reader.result).split(',')[1];
     toast(T('Surat ýüklenýär...'));
+    // Uly surat kiçeldilýär: serwer çägi we «.bulak» faýlynyň ölçegi üçin.
+    const url=file.size>400000?await shrinkImg(String(reader.result),1600):String(reader.result);
+    const base64=url.split(',')[1], name=/^data:image\/jpeg/.test(url)?file.name.replace(/\.[^.]*$/,'')+'.jpg':file.name;
     try{
-      const r=await api('?action=image','POST',{ filename:file.name, dataBase64:base64 });
+      const r=await api('?action=image','POST',{ filename:name, dataBase64:base64 });
       const path=publicHeroImagePath(r.imagePath);
       const s=heroSlides.find(x=>x.id===heroImgTargetId);
       if(s){
@@ -3299,25 +3376,6 @@ function clearHeroImage(id){
   if(s) s.image='';
   heroMark(true);
   renderHeroList();
-}
-async function hydrateHeroImages(){
-  const cards=document.querySelectorAll('#heroList .hero-card');
-  for(const card of cards){
-    const id=card.getAttribute('data-id');
-    const img=(card.getAttribute('data-image')||'').trim();
-    const prev=document.getElementById('heroPrev-'+id);
-    if(!prev) continue;
-    if(!img) continue;
-    if(/^https?:\/\//i.test(img)){
-      prev.innerHTML='<img src="'+img+'" alt="">';
-      continue;
-    }
-    try{
-      if(typeof loadImageUrl==='function'){
-        await loadImageUrl(img, 'heroPrev-'+id);
-      }
-    }catch(e){}
-  }
 }
 async function loadHeroForm(){
   heroLoaded=heroLoaded&&heroIsDirty;
@@ -5430,14 +5488,14 @@ async function sealCatalog(catalog,privateKey){
 }
 
 /// Täze şahyryň suraty. Uly surat kiçeldilýär — faýl elden-ele ýeňil geçsin.
-async function shareImage(name){
-  const r=await api('?action=imageUrl&imagePath='+encodeURIComponent(name));
+async function shareImage(name,w){
+  const r=await api('?action=imageUrl'+(w?'&w='+w:'')+'&imagePath='+encodeURIComponent(name));
   if(!/^data:/.test(r.dataUrl||'')) throw new Error(T('Surat aşa uly ýa-da okalmady: ')+name);
   const raw=b64Bytes(r.dataUrl.split(',')[1]);
   if(raw.length<=250000) return raw;
   const img=new Image(); img.src=r.dataUrl;
   try{ await img.decode(); }catch(e){ throw new Error(T('Surat açylmady: ')+name); }
-  const k=Math.min(1,1000/Math.max(img.naturalWidth,img.naturalHeight));
+  const k=Math.min(1,(w||1000)/Math.max(img.naturalWidth,img.naturalHeight));
   const c=document.createElement('canvas');
   c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
   const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
@@ -5482,14 +5540,28 @@ async function buildShareFile(privateKey,onProgress){
     if(name&&!SHARE_BASE_IMAGES.has(name)) images[name]=bytesB64(await shareImage(name));
   }
   onProgress(0.92);
+  // Baş sahypadaky bannerler suratlary bilen. Senesi aýratyn: goşgular
+  // üýtgemese-de täze reklama barýar (`CatalogPackage.heroForFile`).
+  const hr=(await api('?action=homeHero')).hero||{}, now=Date.now();
+  const hero=hr.updatedAt?{ updatedAt:hr.updatedAt, slides:(hr.slides||[]).filter(s=>s.enabled!==false&&!(s.until&&new Date(s.until).getTime()<=now)) }:null;
+  const heroImages={};
+  for(const s of hero?hero.slides:[]){
+    for(const src of [s.image].concat(s.images||[])){
+      if(!src||/^https?:/i.test(src)) continue;
+      const name=src.split('/').pop();
+      if(!heroImages[name]) heroImages[name]=bytesB64(await shareImage(name,1280));
+    }
+  }
   // Ýygnalýan wagty kimdir biri panelde bir zat üýtgeden bolsa, içi garyşyk bolardy.
   const after=await api('?action=shareInfo');
   if(after.md5!==info.md5){ const e=new Error(T('Şu wagt baza üýtgedi')); e.changed=true; throw e; }
 
   const at=new Date(info.modified);
-  const bytes=await sealCatalog({ updatedAt:at.toISOString(), imprint:'meta:'+info.md5, poets:list, images:images },privateKey);
+  const bytes=await sealCatalog({ updatedAt:at.toISOString(), imprint:'meta:'+info.md5, poets:list, images:images, hero:hero||undefined, heroImages:heroImages },privateKey);
   onProgress(1);
-  return { bytes, at, poets:list.length, poems:poemCount };
+  // Faýlyň adyndaky sene — goşgy ýa reklama, haýsysy täze bolsa.
+  const named=hero&&new Date(hero.updatedAt)>at?new Date(hero.updatedAt):at;
+  return { bytes, at:named, poets:list.length, poems:poemCount, banners:hero?hero.slides.length:0 };
 }
 
 // ----- Penjire -----
@@ -5542,7 +5614,7 @@ async function makeShareFile(key){
     }
     shareName='Bulak_'+r.at.getFullYear()+'-'+pad2(r.at.getMonth()+1)+'-'+pad2(r.at.getDate())+'.bulak';
     shareBlob=new Blob([r.bytes],{type:'application/octet-stream'});
-    shareRender(T('<p class="share-p"><b>Faýl taýýar</b><br>')+esc(shareName)+'<br>'+N(r.poets,' şahyr, ')+N(r.poems.toLocaleString(),' goşgy · ')+(shareBlob.size/1048576).toFixed(1)+' MB</p>',
+    shareRender(T('<p class="share-p"><b>Faýl taýýar</b><br>')+esc(shareName)+'<br>'+N(r.poets,' şahyr, ')+N(r.poems.toLocaleString(),' goşgy · ')+(r.banners?r.banners+' '+T('banner')+' · ':'')+(shareBlob.size/1048576).toFixed(1)+' MB</p>',
       T(SEAL_REMOVE_BTN)+'<div style="display:flex;gap:10px;flex-wrap:wrap;">'+
       (shareCan()?T('<button class="btn btn-outline" onclick="downloadShare()">Ýükle</button><button class="btn btn-gold" onclick="sendShare()">Paýlaş</button>')
         :T('<button class="btn btn-gold" onclick="downloadShare()">Faýly ýükle</button>'))+'</div>');
