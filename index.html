@@ -1964,6 +1964,10 @@ const RU={"Panel özi düzedip bilýär":"Панель исправит сама
 "Şahyr goşulmady":"Поэт не добавлен",
 "Hemmesi ýüklenmedi: ":"Загружено не всё: ",
 "Baza ýüklendi. Indi neşir et":"Загружено в базу. Теперь опубликуй",
+"Surat ýüklendi. Indi «Ýatda sakla» bas":"Фото загружено. Теперь нажми «Сохранить»",
+"Faýl okalmady":"Файл не прочитан",
+"»: täze surat birikmedi, gaýtadan goý":"»: новое фото не привязалось, поставь ещё раз",
+"Surat ýüklenmedi, şonuň üçin ýatda saklanmady. Suraty gaýtadan saýla.":"Фото не загрузилось, поэтому не сохранено. Выбери фото ещё раз.",
 "Şübheli sözler":"Сомнительные слова",
 "Harp ýalňyşyna meňzeýän sözler. Dogry bolsa «Şeýle galsyn» bas.":"Слова, похожие на опечатки. Если всё верно, нажми «Оставить так».",
 "Şeýle galsyn":"Оставить так",
@@ -4461,7 +4465,7 @@ function onPoetNameInput(){
 // ----- POET EDITOR -----
 function openPoetEditor(poetId){
   if(isCorrector() && !poetId){ toast(T('Korrektor täze şahyr goşup bilmeýär'),'err'); return; }
-  editingPoetId=poetId; pickedImagePath=null;
+  editingPoetId=poetId; pickedImagePath=null; imgUpload=null;
   const isNew=!poetId, isEditor=me.role!=='admin';
   document.getElementById('poetModalTitle').textContent=isNew?T('Täze şahyr'):(isCorrector()?T('Şahyry düzetmek'):T('Şahyry üýtgetmek'));
   document.getElementById('proposeNote').style.display=(isNew&&isEditor)?'block':'none';
@@ -4497,18 +4501,36 @@ function openPoetEditor(poetId){
 }
 function closePoetEditor(){ document.getElementById('poetOverlay').classList.remove('open'); }
 
-async function onImagePicked(ev){
-  const file=ev.target.files[0]; if(!file) return;
-  const reader=new FileReader();
-  reader.onload=async()=>{
-    document.getElementById('poetImgPreview').innerHTML='<img src="'+reader.result+'">';
-    document.getElementById('alignPreview').innerHTML='<img src="'+reader.result+'">';
-    const base64=reader.result.split(',')[1];
+// Saýlanan suratyň ýüklenmegi: «Ýatda sakla» şuňa garaşýar. Şahyr çalşylsa `null` bolýar.
+let imgUpload=null;
+function onImagePicked(ev){
+  const file=ev.target.files[0]; ev.target.value=''; // şol bir faýl gaýtadan saýlansa-da işlesin
+  if(!file) return;
+  pickedImagePath=null;
+  const job=imgUpload=(async function(){
+    const raw=await new Promise(function(ok,no){ const rd=new FileReader(); rd.onload=function(){ ok(String(rd.result)); }; rd.onerror=function(){ no(new Error(T('Faýl okalmady'))); }; rd.readAsDataURL(file); });
+    if(imgUpload!==job) return;
+    ['poetImgPreview','alignPreview'].forEach(function(id){ document.getElementById(id).innerHTML='<img src="'+raw+'">'; });
     toast(T('Surat ýüklenýär...'));
-    try{ const r=await api('?action=image','POST',{ filename:file.name, dataBase64:base64 }); pickedImagePath=r.imagePath; toast(T('Surat ýüklendi'),'ok'); }
-    catch(e){ toast(T('Surat ýüklenmedi: ')+e.message,'err'); }
-  };
-  reader.readAsDataURL(file);
+    const url=file.size>400000?await shrinkImg(raw,1400):raw;
+    const name=url!==raw?file.name.replace(/\.[^.]*$/,'')+'.jpg':file.name;
+    const r=await api('?action=image','POST',{ filename:name, dataBase64:url.split(',')[1] });
+    if(!r.imagePath) throw new Error(T('Näsazlyk'));
+    if(imgUpload!==job) return;
+    pickedImagePath=r.imagePath; toast(T('Surat ýüklendi. Indi «Ýatda sakla» bas'),'ok');
+  })();
+  job.catch(function(e){ if(imgUpload===job) toast(T('Surat ýüklenmedi: ')+e.message,'err'); });
+}
+// Serwerde sanawyň köne nusgasy 8 sekunt durup bilýär, şonuň üçin birneme soň barlanýar.
+function checkPoetImage(id,path){
+  setTimeout(async function(){
+    try{
+      await refreshPoets();
+      const p=poets.find(function(x){ return x.id===id; });
+      if(p&&String(p.imagePath||'').split('/').pop()!==path.split('/').pop()) toast('«'+p.fullName+T('»: täze surat birikmedi, gaýtadan goý'),'err');
+      renderPoets();
+    }catch(e){}
+  },9500);
 }
 
 async function savePoet(){
@@ -4520,14 +4542,21 @@ async function savePoet(){
   const imageAlignY=Number(document.getElementById('poetAlignY').value);
   const imageScale=Number(document.getElementById('poetScale').value);
   const payload={ fullName, lifeYears, category, bio, imageAlignY, imageScale };
-  if(pickedImagePath) payload.imagePath=pickedImagePath;
+  const btn=document.getElementById('savePoetBtn'), btnText=btn.textContent;
+  btn.disabled=true;
+  let saved=null;
   try{
+    if(imgUpload&&!pickedImagePath){
+      btn.textContent=T('Surat ýüklenýär...');
+      try{ await imgUpload; }catch(e){ throw new Error(T('Surat ýüklenmedi, şonuň üçin ýatda saklanmady. Suraty gaýtadan saýla.')); }
+    }
+    if(pickedImagePath) payload.imagePath=pickedImagePath;
     if(editingPoetId){
       payload.id=editingPoetId;
       // Köne nusga — «näme üýtgedi» görkezilmegi üçin
       const oldP=poets.find(function(p){ return p.id===editingPoetId; })||{};
       payload.prev={ fullName:oldP.fullName||'', lifeYears:oldP.lifeYears||'', bio:oldP.bio||'', category:oldP.category||'' };
-      await api('?action=poet','PUT',payload); toast(T('Üýtgedildi'),'ok'); markChanged(editingPoetId);
+      saved=(await api('?action=poet','PUT',payload)).poet; toast(T('Üýtgedildi'),'ok'); markChanged(editingPoetId);
     } else if(me.role==='admin'){
       await api('?action=poet','POST',payload); toast(T('Şahyr goşuldy'),'ok'); markChanged();
     } else {
@@ -4537,6 +4566,11 @@ async function savePoet(){
     if(me.role==='admin'||editingPoetId){
       setTimeout(renderDashboard,0);
       await refreshPoets();
+      if(saved){
+        const at=poets.findIndex(function(p){ return p.id===saved.id; });
+        if(at>=0) poets[at]=Object.assign({},poets[at],saved);
+        if(payload.imagePath) checkPoetImage(saved.id,payload.imagePath);
+      }
       if(!editingPoetId){
         // Täze şahyr — hiç bir filtr ony gizlemez ýaly hemmesini arassalaýarys
         switchTab('poets'); eraFilter='all';
@@ -4566,7 +4600,7 @@ async function savePoet(){
       await refreshPoets(); renderPoets();
       toast(e.message,'err');
     } else toast(e.message,'err');
-  }
+  }finally{ btn.disabled=false; btn.textContent=btnText; }
 }
 
 function deletePoet(){ deletePoetById(editingPoetId); }
