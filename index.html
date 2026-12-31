@@ -363,6 +363,7 @@
   .pv-body { font-family: 'Playfair Display'; font-size: 15px; line-height: 1.75; }
   .pv-st { margin-bottom: 16px; }
   .pv-q { color: var(--ink-soft); font-style: italic; padding-left: 12px; border-left: 2.5px solid var(--gold-soft); display: inline-block; }
+  .orn { width: 2.7em; height: .675em; fill: currentColor; font-size: 16px; vertical-align: middle; }
   .pv-div { text-align: center; color: var(--gold); margin: 14px 0; letter-spacing: .3em; font-size: 13px; }
 
   /* Razdel saýlawy */
@@ -394,6 +395,17 @@
 
   /* Tassyklama modaly */
   .cf-modal { max-width: 400px; text-align: center; }
+  .note-modal { max-width: 460px; }
+  .note-modal h3 { margin: 0 0 4px; }
+  .note-row { display: grid; grid-template-columns: 20px 1fr; gap: 6px 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .note-row b { color: #8A6420; padding-top: 10px; }
+  .note-row input, .note-row textarea { grid-column: 2; width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+  .note-row input { font-weight: 600; }
+  .note-row textarea { min-height: 62px; resize: vertical; }
+  .note-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+  .pv-notes { border-top: 1px solid rgba(0,0,0,.18); margin-top: 22px; padding-top: 10px; font-size: .82em; line-height: 1.45; opacity: .85; }
+  .pv-notes div { margin-bottom: 5px; }
+  .pv-notes b, .pv-body sup.fn { color: #8A6420; font-weight: 600; }
   .cf-modal .cf-ico { font-size: 34px; margin-bottom: 10px; }
   .cf-modal .cf-msg { font-size: 14px; line-height: 1.6; color: var(--ink); margin-bottom: 20px; }
   .cf-modal .cf-btns { display: flex; gap: 10px; justify-content: center; }
@@ -462,6 +474,13 @@
   .scan-row { padding: 9px 4px; border-top: 1px solid var(--gold-line); cursor: pointer; font-size: 14px; }
   .scan-row .was { color: #8B3A2E; text-decoration: line-through; opacity: .8; }
   .scan-row .now { font-weight: 500; }
+  .scan-poet { border-top: 1px solid var(--gold-line); }
+  .scan-poet > summary { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; font-weight: 500; }
+  .scan-poet > summary span { flex: 1; } .scan-poet > summary b { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .scan-poet > .scan-row { padding-left: 14px; }
+  .scan-row.spot { cursor: default; } .spot .tm a { color: #13573B; } .spot mark { background: #FFE58A; color: inherit; border-radius: 3px; }
+  .spot .row-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .spot input { width: 150px; font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; }
   .chg-l { display: grid; grid-template-columns: 38px 1fr; gap: 6px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; color: var(--ink); }
   .chg-l i { font-style: normal; font-size: 11.5px; color: var(--ink-soft); padding-top: 3px; }
   .chg-l .x { background: #F8CFCF; color: #8A2222; border-radius: 3px; }
@@ -1108,6 +1127,7 @@
       <button class="mk-btn" id="mkItalic" aria-pressed="false" onclick="richMark(2)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4.500h8M6 19.500h8M14.500 4.500l-5 15"/></svg><span class="lbl">Italik</span></button>
       <button class="mk-btn" id="mkQuote" aria-pressed="false" onclick="richQuote()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14M9 7h11M9 12h11M9 17h6"/></svg><span class="lbl">Sitata</span></button>
       <button class="mk-btn" onclick="richSep()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h5M16 12h5M12 9l3 3-3 3-3-3z"/></svg><span class="lbl">Bölüji</span></button>
+      <button class="mk-btn no-corr" id="mkNote" onclick="noteOpen()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18L8.500 5l5.500 13M5 13.500h7M18 10V4l-2 1.500"/></svg><span class="lbl">Düşündiriş</span></button>
       <span class="mk-gap"></span>
       <button class="mk-btn" onclick="richUndo()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a5.500 5.500 0 0 1 0 11h-3"/></svg><span class="lbl">Yza al</span></button>
       <button class="pv-tog" id="pt_view" onclick="setEdTab(true)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7-10-7-10-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>Görnüşi</button>
@@ -1319,6 +1339,20 @@
     <div class="modal-body" id="shareBody"></div>
     <div class="modal-foot" id="shareFoot"></div>
     <input type="file" id="sealInput" accept=".pem,application/x-pem-file,application/octet-stream,text/plain" style="display:none" onchange="onSealPicked(event)">
+  </div>
+</div>
+
+<div class="overlay" id="noteOverlay" style="z-index:75;">
+  <div class="modal note-modal" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
+    <div class="modal-body">
+      <h3 id="noteTitle">Düşündirişler</h3>
+      <div class="mk-hint">Manysyny ýaz. Boş goýsaň, sözüň ýanyndaky san aýrylýar.</div>
+      <div id="noteRows"></div>
+      <div class="note-btns">
+        <button class="btn btn-outline" onclick="noteClose()">Ýatyr</button>
+        <button class="btn btn-gold" onclick="noteSave()">Goý</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1896,6 +1930,16 @@ const RU={"Panel özi düzedip bilýär":"Панель исправит сама
 "Italik":"Курсив",
 "Sitata":"Цитата",
 "Bölüji":"Черта",
+"Düşündiriş":"Сноска",
+"Şübheli sözler":"Сомнительные слова",
+"Harp ýalňyşyna meňzeýän sözler. Dogry bolsa «Şeýle galsyn» bas.":"Слова, похожие на опечатки. Если всё верно, нажми «Оставить так».",
+"Şeýle galsyn":"Оставить так",
+"Öz görnüşiň":"Свой вариант",
+"Düşündirişler":"Сноски",
+"Manysyny ýaz. Boş goýsaň, sözüň ýanyndaky san aýrylýar.":"Напиши значение. Если оставить пустым, номер у слова убирается.",
+"Goý":"Поставить",
+"Manysy":"Значение",
+"Ilki düşündirmeli sözi saýla":"Сначала выбери слово",
 "Yza al":"Назад",
 "Görnüşi":"Вид",
 "Ýazga dolan":"К тексту",
@@ -2623,6 +2667,32 @@ function poemProblems(title,text){
 function noStanzas(text){
   const L=String(text||'').split('\n');
   return !L.some(function(l,i){ return i>0&&i<L.length-1&&!l.trim()||/^\s*\*\s*\*\s*\*/.test(l); })&&L.filter(function(l){ return l.trim(); }).length>12;
+}
+// ----- Şübheli sözler -----
+// Bazada seýrek söz bir harp üýtgese örän köp duş gelýän söze öwrülýär: `yörüs` → `ýörüs`.
+// `s`/`ş` we `y`/`u`/`i`/`ü` barlanmaýar: aşman, şaýlap, ýasamak, gyşga, gündüz dogry sözler.
+const SUSP_ADD={'a':'ä','o':'ö','u':'ü','y':'ý','c':'ç','n':'ň','z':'ž'},
+  SUSP_REM={'ä':'a','ö':'o','ü':'u','ç':'c'}, SUSP_REAL=new Set(['düýdi','düýr','hökmän','akit']);
+const suspWords=function(t){ return String(t||'').matchAll(/\p{L}+/gu); };
+function suspFreq(texts){
+  const f=new Map();
+  texts.forEach(function(t){ for(const m of suspWords(t)){ const w=m[0].toLowerCase(); f.set(w,(f.get(w)||0)+1); } });
+  return f;
+}
+function suspFix(word,freq){
+  const w=word.toLowerCase(), n=freq.get(w)||0; let best=null, top=0;
+  if(w.length<4||n>5||w.length!==word.length||SUSP_REAL.has(w)) return null;
+  for(let i=0;i<w.length;i++) [[SUSP_ADD,25,25],[SUSP_REM,60,40]].forEach(function(r){
+    const x=r[0][w[i]]; if(!x||(w[i]==='n'&&i===w.length-1)) return;
+    const c=freq.get(w.slice(0,i)+x+w.slice(i+1))||0;
+    if(c>=r[1]&&c>=r[2]*Math.max(n,1)&&c>top){ top=c; best=word.slice(0,i)+(word[i]===w[i]?x:x.toUpperCase())+word.slice(i+1); }
+  });
+  return best;
+}
+function suspFind(text,freq){
+  const o=[];
+  String(text||'').split('\n').forEach(function(l,i){ for(const m of suspWords(l)){ const x=suspFix(m[0],freq); if(x) o.push({ line:i, at:m.index, word:m[0], fix:x, src:l }); } });
+  return o;
 }
 // </barlag>
 
@@ -3550,12 +3620,14 @@ function restoreDraft(){
 function dropDraft(){ clearDraft(); document.getElementById('draftBar').classList.remove('show'); }
 
 // ----- Janly öňsyn -----
+// `***` ýerine görünýän nagyş, programmada hem şol (lib/widgets/poem_ornament.dart).
+const ORN='<svg class="orn" viewBox="0 0 48 12" role="img" aria-label="Bölüji"><path d="M24 2.5L27 6 24 9.500 21 6zM18 6C14 1.600 8 2.600 2 6 8 7 14 9 18 6zM30 6C34 1.600 40 2.600 46 6 40 7 34 9 30 6z"/></svg>';
 function mkToHtml(srcText){
   const out=[], L=String(srcText||'').split('\n').map(mkParseLine); let stanza='', br=false;
   function flush(){ if(stanza){ out.push('<div class="pv-st">'+stanza+'</div>'); stanza=''; br=false; } }
   for(let i=0;i<L.length;i++){
     const l=L[i];
-    if(l.sep){ flush(); out.push('<div class="pv-div">✳ ✳ ✳</div>'); continue; }
+    if(l.sep){ flush(); out.push('<div class="pv-div">'+ORN+'</div>'); continue; }
     if(l.q){
       const body=[]; let au='', k=i;
       for(;k<L.length&&!L[k].sep&&L[k].q;k++){
@@ -3640,7 +3712,7 @@ const rich=document.getElementById('poemRich');
 let richPast=[], richNext=[], richAt=0, richSel=null;
 function richRender(lines){
   rich.innerHTML=lines.map(l=>l.sep
-    ? '<div class="sep" contenteditable="false">✳ ✳ ✳</div>'
+    ? '<div class="sep" contenteditable="false">'+ORN+'</div>'
     : '<div class="ln'+(l.q?' q':'')+'">'+(mkRuns(l)||'<br>')+'</div>').join('');
   lines.forEach((l,i)=>{ if(l.raw!=null) rich.children[i].dataset.raw=l.raw; });
   rich.classList.toggle('empty',lines.length===1&&!lines[0].sep&&!lines[0].t&&!lines[0].q);
@@ -3772,6 +3844,99 @@ function richSep(){
   const at=(empty?i:i+1)+1;
   if(at>=st.lines.length||st.lines[at].sep) st.lines.splice(at,0,{ sep:false, raw:null, q:false, t:'', m:[] });
   richCommit(st.lines,{ line:at, off:0 },{ line:at, off:0 });
+}
+// ----- Düşündirişler: tekstde «söz¹», goşgynyň aşagynda «1 Söz — manysy» -----
+// Düzgün programmadaky lib/utils/poem_notes.dart bilen birmeňzeş.
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const noteSup=n=>String(n).split('').map(d=>SUP[+d]).join('');
+const noteNum=s=>+s.split('').map(c=>SUP.includes(c)?SUP.indexOf(c):c).join('');
+const NOTE_LINE=new RegExp('^(\\d{1,2}|['+SUP+']{1,2})[.)]?\\s*(\\D.*)$');
+const NOTE_MARK=new RegExp('(?<=[^\\s\\d'+SUP+'])(['+SUP+']{1,2}|(?<![(;:/-])\\d{1,2}(?![(\\p{L}-]))(?![\\d'+SUP+'])','gu');
+function noteSplit(lines){
+  let e=lines.length; const notes=[];
+  for(let i=e-1;i>0;i--){
+    const l=lines[i], t=l.t.trim();
+    if(!t&&!l.sep) continue;
+    const m=l.sep||l.q?null:NOTE_LINE.exec(t); if(!m) break;
+    const d=/\s*[—–]\s*|\s+-\s+/.exec(m[2].trim()), v=m[2].trim();
+    notes.unshift({ n:noteNum(m[1]), term:d&&d.index?v.slice(0,d.index):'', text:d&&d.index?v.slice(d.index+d[0].length):v });
+    e=i;
+  }
+  const body=lines.slice(0,e), seen=noteMarks(body).map(x=>x.n);
+  if(!notes.length||notes.some((x,i)=>x.n!==i+1||!seen.includes(x.n))) return { body:lines, notes:[] };
+  return { body:body, notes:notes };
+}
+function noteMarks(body){
+  const out=[];
+  body.forEach((l,i)=>{ if(!l.sep) for(const m of l.t.matchAll(NOTE_MARK)) out.push({ line:i, at:m.index, len:m[1].length, n:noteNum(m[1]) }); });
+  return out;
+}
+const noteTerm=s=>s.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N})]+$/gu,'');
+let noteCtx=null;
+function noteOpen(){
+  const st=richState(), sp=noteSplit(st.lines), one=st.a.line===st.b.line&&st.a.off===st.b.off;
+  const marks=noteMarks(sp.body).map(m=>{
+    const word=/\S*$/.exec(sp.body[m.line].t.slice(0,m.at))[0];
+    return Object.assign(m,{ e:sp.notes[m.n-1]||{ term:noteTerm(word), text:'' } });
+  });
+  let aim=null; const l=sp.body[st.b.line];
+  if(l&&!l.sep&&l.t.trim()){
+    let to=st.b.off;
+    if(!one&&st.a.line===st.b.line) while(to>st.a.off&&/\s/.test(l.t[to-1])) to--;
+    const near=marks.filter(m=>m.line===st.b.line), stop=k=>k>=l.t.length||/\s/.test(l.t[k])||near.some(m=>m.at===k);
+    while(!stop(to)) to++;
+    let from=to; while(from>0&&!/\s/.test(l.t[from-1])) from--;
+    if(!one&&st.a.line===st.b.line) from=Math.min(from,st.a.off);
+    const hit=near.find(m=>m.at===to||(st.b.off>=m.at&&st.b.off<=m.at+m.len)), term=noteTerm(l.t.slice(from,to));
+    if(hit) aim=hit.e;
+    else if(term&&!/[—–]$/.test(l.t.slice(from,to))){ aim={ term:term, text:'' }; marks.push({ line:st.b.line, at:to, len:0, e:aim }); }
+  }
+  if(!marks.length){ toast(T('Ilki düşündirmeli sözi saýla'),'err'); return; }
+  marks.sort((x,y)=>x.line-y.line||x.at-y.at);
+  const list=[...new Set(marks.map(m=>m.e))];
+  noteCtx={ st:st, body:sp.body, marks:marks, list:list };
+  document.getElementById('noteRows').innerHTML=list.map((e,i)=>'<div class="note-row"><b>'+(i+1)+'</b>'+
+    '<input type="text" aria-label="'+T('Söz')+'" value="'+esc(e.term).replace(/"/g,'&quot;')+'">'+
+    '<textarea aria-label="'+T('Manysy')+'" placeholder="'+T('Manysy')+'">'+esc(e.text)+'</textarea></div>').join('');
+  document.getElementById('noteOverlay').classList.add('open');
+  const at=document.querySelectorAll('#noteRows textarea')[Math.max(0,list.indexOf(aim))];
+  at.focus(); at.scrollIntoView({ block:'nearest' });
+}
+function noteClose(){
+  document.getElementById('noteOverlay').classList.remove('open');
+  if(noteCtx){ const st=noteCtx.st; noteCtx=null; richPlace(st.a,st.b); }
+}
+function noteSave(){
+  const c=noteCtx; if(!c) return;
+  const one=s=>s.replace(/\s+/g,' ').trim();
+  document.querySelectorAll('#noteRows .note-row').forEach((r,i)=>{
+    c.list[i].term=one(r.querySelector('input').value); c.list[i].text=one(r.querySelector('textarea').value);
+  });
+  const keep=c.list.filter(e=>e.text);
+  const body=c.body.map(l=>Object.assign({},l,{ m:l.m.slice() }));
+  c.marks.slice().reverse().forEach(m=>{
+    const l=body[m.line], k=keep.indexOf(m.e), s=k<0?'':noteSup(k+1);
+    if(l.t.slice(m.at,m.at+m.len)===s) return;
+    l.t=l.t.slice(0,m.at)+s+l.t.slice(m.at+m.len);
+    l.m.splice(m.at,m.len,...s.split('').map(()=>l.m[m.at-1]||0)); l.raw=null;
+  });
+  const line=t=>({ sep:false, raw:null, q:false, t:t, m:Array(t.length).fill(0) });
+  if(keep.length){
+    while(body.length>1&&!body[body.length-1].sep&&!body[body.length-1].t.trim()) body.pop();
+    body.push(line(''));
+    keep.forEach((e,i)=>body.push(line((i+1)+' '+(e.term?e.term+' — ':'')+e.text)));
+  }
+  document.getElementById('noteOverlay').classList.remove('open'); noteCtx=null;
+  const end=Math.min(c.st.b.line,body.length-1), p={ line:end, off:Math.min(c.st.b.off,body[end].t.length) };
+  richCommit(body,p,p);
+}
+/// Görnüş: goşgy we aşagynda düşündirişler.
+function notesToHtml(text){
+  const sp=noteSplit(String(text||'').split('\n').map(mkParseLine));
+  if(!sp.notes.length) return mkToHtml(text);
+  const body=mkToHtml(text.split('\n').slice(0,sp.body.length).join('\n').trimEnd());
+  return body.replace(new RegExp('['+SUP+']{1,2}','g'),x=>'<sup class="fn">'+noteNum(x)+'</sup>')+
+    '<div class="pv-notes">'+sp.notes.map(e=>'<div><b>'+e.n+'</b> '+(e.term?esc(e.term)+' — ':'')+esc(e.text)+'</div>').join('')+'</div>';
 }
 function richStep(from,to){
   const p=from.pop(); if(!p) return;
@@ -3952,7 +4117,7 @@ function updatePoemPreview(){
   }
   html+='<div class="pv-title"'+'>'+(title?esc(named?title:poemName({ title:title, text:text })):T('<span style="opacity:.35;">Ady ýazylmadyk</span>'))+'</div>';
   if(epi) html+='<div class="pv-epi">'+esc(epi)+'</div>';
-  html+='<div class="pv-body">'+mkToHtml(text)+'</div>';
+  html+='<div class="pv-body">'+notesToHtml(text)+'</div>';
   pv.innerHTML=html;
   // hasaplaýjy: setir · bent · harp
   const lines=text.split('\n').map(function(l){ return l.trim(); }).filter(function(l){ return l&&l!=='***'; }).length;
@@ -4742,6 +4907,7 @@ function countFreshFromOthers(rows){
 // ----- Ýalňyşlar -----
 // scanFixes/scanLook: panel düzedip bilýänler / özüň görmelileri; scanDone: şu gezek düzedilenler.
 let scanFixes=[], scanLook=[], scanDone=[], scanOk={}, scanReady=false, scanQueue=Promise.resolve();
+let scanSusp=[], suspF=new Map(), suspCache=new Map();
 
 // Iki setiriň tapawudyny harp-harp reňkleýär (rus `а` bilen `a` göze birmeňzeş, reňk görkezýär)
 function charDiff(o,n){
@@ -4782,14 +4948,19 @@ async function runScan(){
       ensurePoemCache(function(d,n){ box.innerHTML=T('<div class="res-count">Barlanýar… ')+d+' / '+N(n,' şahyr</div>'); }),
       api('?action=scanOk').then(function(d){ scanOk=d.ok||{}; },function(){ okErr=true; })
     ]);
+    suspF=suspFreq(Object.values(poemsCache).flat().map(function(pm){ return pm.text; })); suspCache=new Map();
     scanReady=true; renderScan();
     const m=[]; if(r[0]) m.push(N(r[0],' şahyr okalmady, täzeden barla.')); if(okErr) m.push(T('«Dogry» diýlenleriň sanawy okalmady.'));
     if(m.length) box.insertAdjacentHTML('afterbegin','<div class="hint">'+m.join(' ')+'</div>');
   } finally { btn.disabled=false; }
 }
 function renderScan(){
-  scanFixes=[]; scanLook=[];
+  scanFixes=[]; scanLook=[]; scanSusp=[];
   poets.forEach(function(p){ (poemsCache[p.id]||[]).forEach(function(pm){
+    if(scanOk[pm.id]!==poemSig(pm)){
+      let c=suspCache.get(pm.id); if(!c||c.x!==pm.text){ c={ x:pm.text, s:suspFind(pm.text,suspF) }; suspCache.set(pm.id,c); }
+      c.s.forEach(function(s){ if(!scanOk[suspKey(pm.id,s.word)]) scanSusp.push({ p:p, pm:pm, s:s }); });
+    }
     const t=fixTitle(fixChars(pm.title)), x=fixAuthor(fixChars(pm.text)), sp=fixSpaces(x);
     const fix=t!==pm.title||x!==pm.text, long=noStanzas(x);
     if(!fix&&sp===x&&!long) return;
@@ -4813,18 +4984,66 @@ function renderScan(){
          (rows.length?b('scanFixOne('+ref+')',T('Düzet'),'btn-gold'):'')+b('scanMarkRow('+ref+')',T('Dogry')))+
       '</div></div>';
   };
+  // Her şahyr aýratyn açylýar
+  const byPoet=function(key,items,one){
+    const g=new Map(); items.forEach(function(f,i){ (g.get(f.p.id)||g.set(f.p.id,[]).get(f.p.id)).push(one(f,i)); });
+    return [...g].map(function(e){ const p=poets.find(function(x){ return x.id===e[0]; });
+      return '<details class="scan-poet" data-g="'+key+esc(e[0])+'"><summary><span>'+esc(p.fullName)+'</span><b>'+e[1].length+'</b></summary>'+e[1].join('')+'</details>'; }).join('');
+  };
+  const spot=function(f,i){
+    const s=f.s, end=s.at+s.word.length, b=function(fn,l,c){ return '<button class="btn '+c+' btn-sm" onclick="'+fn+'">'+l+'</button>'; };
+    return '<div class="scan-row spot"><div class="tm">'+esc(poemName(f.pm))+' · <a href="#" onclick="event.preventDefault();openPoemPopup(\''+f.p.id+'\',\''+f.pm.id+'\')">'+T('Goşgyny aç')+'</a></div>'+
+      '<div class="now">'+esc(stripMk(s.src.slice(0,s.at)))+'<mark>'+esc(s.word)+'</mark>'+esc(stripMk(s.src.slice(end)))+'</div>'+
+      '<div class="row-acts">'+b('suspSet('+i+',this)','→ '+esc(s.fix),'btn-gold')+b('suspKeep('+i+',this)',T('Şeýle galsyn'),'btn-outline')+
+      '<input type="text" placeholder="'+T('Öz görnüşiň')+'" aria-label="'+T('Öz görnüşiň')+'" onkeydown="if(event.key===\'Enter\')suspSet('+i+',this,this.value)">'+
+      '<button class="btn btn-outline btn-sm" onclick="suspSet('+i+',this,this.previousElementSibling.value)">'+T('Goý')+'</button></div></div>';
+  };
   // Sanawlar ýapyk durýar, diňe özüň açsaň görünýär
   const list=function(key,title,items,kind,note,top){
-    return items.length?'<details class="card scan-card" data-k="'+key+'"><summary><span>'+title+'</span><b>'+items.length+'</b></summary><p class="view-note">'+note+'</p>'+(top||'')+'<div class="scan-list">'+items.map(function(f,i){ return row(f,kind,i); }).join('')+'</div></details>':'';
+    return items.length?'<details class="card scan-card" data-k="'+key+'"><summary><span>'+title+'</span><b>'+items.length+'</b></summary><p class="view-note">'+note+'</p>'+(top||'')+'<div class="scan-list">'+
+      (kind==='done'?items.map(function(f,i){ return row(f,kind,i); }).join(''):byPoet(key,items,function(f,i){ return kind==='susp'?spot(f,i):row(f,kind,i); }))+'</div></details>':'';
   };
   const box=document.getElementById('scanBox'), keep={};
   box.querySelectorAll('[data-k]').forEach(function(d){ keep[d.dataset.k]={ o:d.open, y:d.querySelector('.scan-list').scrollTop }; });
+  const openG=[...box.querySelectorAll('.scan-poet[open]')].map(function(d){ return d.dataset.g; });
   box.innerHTML=
     list('done',T('Düzedilenler'),scanDone,'done',T('Näme üýtgändigi şu ýerde. Okyjylara barmagy üçin «Ýetir» bölüminde neşir et.'))+
     list('fix',T('Panel özi düzedip bilýär'),scanFixes,'fix',T('Gyzyl aýrylýar, ýaşyl goýulýar. Goşgy dogry bolsa «Dogry» bas, sanawdan birýolla aýrylýar.'),T('<button class="btn btn-gold" id="scanFixBtn" onclick="applyScan()">Hemmesini düzet</button>'))+
+    list('susp',T('Şübheli sözler'),scanSusp,'susp',T('Harp ýalňyşyna meňzeýän sözler. Dogry bolsa «Şeýle galsyn» bas.'))+
     list('look',T('Özüň görmeli'),scanLook,'look',T('Bilgeşleýin şeýle ýazylan bolsa «Dogry» bas, sanawdan birýolla aýrylýar.'))+
-    (scanFixes.length||scanLook.length?'':'<div class="hint">✓ '+T('Ýalňyş tapylmady')+'</div>');
+    (scanFixes.length||scanLook.length||scanSusp.length?'':'<div class="hint">✓ '+T('Ýalňyş tapylmady')+'</div>');
+  box.querySelectorAll('.scan-poet').forEach(function(d){ d.open=openG.includes(d.dataset.g); });
   box.querySelectorAll('[data-k]').forEach(function(d){ const k=keep[d.dataset.k]; if(!k) return; if(d.tagName==='DETAILS') d.open=k.o; d.querySelector('.scan-list').scrollTop=k.y; });
+}
+function suspKey(id,word){ return 'w:'+id+':'+word.toLowerCase(); }
+async function suspSet(i,el,own){
+  const f=scanSusp[i]; if(!f) return;
+  const v=own===undefined?f.s.fix:own.trim(); if(!v){ el.parentNode.querySelector('input').focus(); return; }
+  const L=f.pm.text.split('\n'), s=f.s, row=el.closest('.scan-row');
+  if(L[s.line].substr(s.at,s.word.length)!==s.word) return;
+  L[s.line]=L[s.line].slice(0,s.at)+v+L[s.line].slice(s.at+s.word.length);
+  const it={ p:f.p, pm:f.pm, t0:f.pm.title, x0:f.pm.text, t1:f.pm.title, x1:L.join('\n') };
+  // Şol goşgynyň beýleki sözleri täzelenýänçä garaşýar
+  const lock=function(on){ row.parentNode.querySelectorAll('button,input').forEach(function(b){ b.disabled=on; }); };
+  lock(true);
+  try{
+    if(await sendFixes(f.p.id,[it])){ scanDone.unshift(it); toast(T('Düzedildi. «Düzedilenler» sanawynda'),'ok'); }
+    else toast(T('Goşgy arada üýtgäpdir, täzeden seret'),'err');
+    await syncPoet(f.p.id);
+  }catch(e){ toast(e.message,'err'); }
+  if(row.isConnected) lock(false);
+}
+function suspKeep(i){
+  const f=scanSusp[i]; if(!f) return;
+  suspMark(suspKey(f.pm.id,f.s.word),true);
+}
+function suspMark(key,ok){
+  const send=function(on){ if(on) scanOk[key]='1'; else delete scanOk[key]; if(curTab==='scan'&&scanReady) renderScan(); };
+  send(ok);
+  if(ok) toast(T('Sanawdan aýryldy'),'ok',T('Yzyna getir'),function(){ suspMark(key,false); });
+  scanQueue=scanQueue.then(function(){ return api('?action=scanOk','POST',ok?{ set:{ [key]:'1' } }:{ remove:[key] }); }).catch(function(e){
+    send(!ok); toast(T('Ýatda saklanmady: ')+e.message,'err');
+  });
 }
 function scanItem(kind,i){ return (kind==='fix'?scanFixes:scanLook)[i]; }
 
@@ -5639,6 +5858,7 @@ function overlayOpen(id){ return document.getElementById(id).classList.contains(
 document.addEventListener('keydown', function(e){
   if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){
     if(overlayOpen('cfOverlay')){ e.preventDefault(); }
+    else if(overlayOpen('noteOverlay')){ e.preventDefault(); noteSave(); }
     else if(overlayOpen('poemOverlay')){ e.preventDefault(); savePoem(); }
     else if(overlayOpen('bulkOverlay')){ e.preventDefault(); saveBulk(); }
     else if(overlayOpen('poetOverlay')){ e.preventDefault(); savePoet(); }
@@ -5655,6 +5875,7 @@ document.addEventListener('keydown', function(e){
   }
   else if(e.key==='Escape'){
     if(overlayOpen('cfOverlay')) cfDone(false);
+    else if(overlayOpen('noteOverlay')) noteClose();
     else if(overlayOpen('shareOverlay')) closeShare();
     else if(overlayOpen('diffOverlay')) closeDiff();
     else if(overlayOpen('poemOverlay')) closePoemEditor();
