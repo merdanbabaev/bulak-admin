@@ -1952,6 +1952,8 @@ const RU={"Panel özi düzedip bilýär":"Панель исправит сама
 "Muny diňe admin edip bilýär":"Это может только админ",
 "Bu faýl taýýar goşgy faýly däl":"Это не готовый файл со стихами",
 "goşulýar":"добавится",
+"birikdirilýär":"объединяется",
+"Täze tekst":"Новый текст",
 "düzedilýär":"исправится",
 "eýýäm bazada":"уже в базе",
 "bazada başgaça, degilmeýär":"в базе изменено, не трогаем",
@@ -5579,8 +5581,9 @@ async function packPicked(ev){
   try{
     const d=JSON.parse(await file.text());
     const str=function(v){ return typeof v==='string'&&v.trim(); };
-    d.poems=d.poems||[]; d.edits=d.edits||[];
-    if(d.format!=='bulak-pack-1'||!d.poems.length&&!d.edits.length||
+    d.poems=d.poems||[]; d.edits=d.edits||[]; const m=d.merge;
+    if(d.format!=='bulak-pack-1'||!d.poems.length&&!d.edits.length&&!m||
+      m&&!(str(m.poetId)&&str(m.title)&&str(m.text)&&Array.isArray(m.items)&&m.items.length>1&&m.items.every(function(i){ return str(i.id)&&str(i.title)&&str(i.text); }))||
       d.poems.length&&!(d.poet&&str(d.poet.fullName))||
       !d.poems.every(function(p){ return str(p.title)&&str(p.text); })||
       !d.edits.every(function(e){ return str(e.poetId)&&str(e.poemId)&&str(e.old)&&str(e.text); })) throw 0;
@@ -5597,6 +5600,7 @@ async function packCheck(){
     await refreshPoets();
     const cur={}, poet=packPoet(), ids=new Set(packData.edits.map(function(e){ return e.poetId; }));
     if(poet) ids.add(poet.id);
+    const m=packData.merge; if(m) ids.add(m.poetId);
     await Promise.all([...ids].map(async function(id){ cur[id]=await api('?action=poems&poetId='+encodeURIComponent(id)); }));
     const have=poet?cur[poet.id]:[];
     packData.poems.forEach(function(p){ p.state=have.some(function(x){ return packSame(x.text,p.text); })?'done':'new'; });
@@ -5605,12 +5609,15 @@ async function packCheck(){
       e.prev=x?{ title:x.title, text:x.text }:null;
       e.state=!x?'gone':packSame(x.text,e.text)?'done':packSame(x.text,e.old)?'new':'changed';
     });
+    if(m){ const by=new Map(cur[m.poetId].map(function(x){ return [x.id,x]; }));
+      m.state=cur[m.poetId].some(function(x){ return packSame(x.text,m.text); })?'done':
+        m.items.every(function(i){ const x=by.get(i.id); return x&&x.text===i.text&&x.title===i.title; })?'new':'changed'; }
     packShow();
   }catch(e){ body.innerHTML='<div class="hint">'+esc(e.message)+'</div>'; }
 }
 function packShow(){
   const P=packData.poet, news=packData.poems.filter(function(p){ return p.state==='new'; }), left=packData.edits.filter(function(e){ return e.state==='new'; });
-  const st={ new:T('goşulýar'), edit:T('düzedilýär'), done:T('eýýäm bazada'), changed:T('bazada başgaça, degilmeýär'), gone:T('bazada tapylmady') };
+  const st={ merge:T('birikdirilýär'), new:T('goşulýar'), edit:T('düzedilýär'), done:T('eýýäm bazada'), changed:T('bazada başgaça, degilmeýär'), gone:T('bazada tapylmady') };
   const row=function(name,state){ return '<div class="log-line"><span style="flex:1;">'+esc(name)+'</span><span class="log-time"'+(state==='changed'||state==='gone'?' style="color:var(--accent)"':'')+'>'+st[state]+'</span></div>'; };
   let h='';
   if(packData.poems.length){
@@ -5619,14 +5626,17 @@ function packShow(){
       '<details style="margin-bottom:16px;"><summary>'+T('Goşgularyň sanawy')+'</summary>'+packData.poems.map(function(p){ return row(p.title,p.state); }).join('')+'</details>';
   }
   if(packData.edits.length) h+='<div class="bp-sum">'+N(left.length,' goşgy düzedilýär')+'</div>'+packData.edits.map(function(e){ return row((e.poet||'')+' · '+e.title,e.state==='new'?'edit':e.state); }).join('');
-  if(!news.length&&!left.length) h='<div class="bp-sum">'+T('Hemmesi bazada, ýüklemeli zat ýok')+' ✓</div>'+h;
+  const mg=packData.merge, mgNew=mg&&mg.state==='new';
+  if(mg) h+='<div class="bp-sum">'+esc(mg.poet||'')+' · «'+esc(mg.title)+'»</div>'+row(N(mg.items.length,' goşgy')+' → 1',mgNew?'merge':mg.state)+
+    '<details style="margin-top:12px;"><summary>'+T('Täze tekst')+'</summary><div style="white-space:pre-wrap;max-height:320px;overflow:auto;">'+esc(mg.text)+'</div></details>';
+  if(!news.length&&!left.length&&!(mg&&mg.state!=='done')) h='<div class="bp-sum">'+T('Hemmesi bazada, ýüklemeli zat ýok')+' ✓</div>'+h;
   document.getElementById('packBody').innerHTML=h;
-  const go=document.getElementById('packGo'); go.disabled=!news.length&&!left.length; go.textContent=T('Baza ýükle');
+  const go=document.getElementById('packGo'); go.disabled=!news.length&&!left.length&&!mgNew; go.textContent=T('Baza ýükle');
 }
 async function packSend(){
   if(packBusy) return;
-  const news=packData.poems.filter(function(p){ return p.state==='new'; }), left=packData.edits.filter(function(e){ return e.state==='new'; });
-  if(!await askConfirm(T('Hakyky baza ýazylýar.')+'<br>'+N(news.length,' goşgy goşulýar')+', '+N(left.length,' goşgy düzedilýär')+'.',{okText:T('Hawa, ýükle')})) return;
+  const news=packData.poems.filter(function(p){ return p.state==='new'; }), left=packData.edits.filter(function(e){ return e.state==='new'; }), mg=packData.merge&&packData.merge.state==='new'?packData.merge:null;
+  if(!await askConfirm(T('Hakyky baza ýazylýar.')+(news.length||left.length||!mg?'<br>'+N(news.length,' goşgy goşulýar')+', '+N(left.length,' goşgy düzedilýär')+'.':'')+(mg?'<br>'+N(mg.items.length,' goşgy')+' → «'+esc(mg.title)+'»':''),{okText:T('Hawa, ýükle')})) return;
   packBusy=true; const go=document.getElementById('packGo'); go.disabled=true; go.textContent=T('Ýüklenýär…');
   let fail='';
   try{
@@ -5645,6 +5655,10 @@ async function packSend(){
     for(const e of left){
       await api('?action=poem','PUT',{ poetId:e.poetId, poemId:e.poemId, text:e.text, prev:e.prev });
       delete poemsCache[e.poetId]; markChanged(e.poetId);
+    }
+    if(mg){
+      await api('?action=mergePoems','POST',{ poetId:mg.poetId, title:mg.title, text:mg.text, items:mg.items });
+      delete poemsCache[mg.poetId]; markChanged(mg.poetId,mg.poet);
     }
   }catch(e){ fail=e.message; }
   packBusy=false;
