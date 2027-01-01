@@ -367,8 +367,9 @@
   .pv-div { text-align: center; color: var(--gold); margin: 14px 0; letter-spacing: .3em; font-size: 13px; }
 
   /* Razdel saýlawy */
-  .sec-input-wrap { margin-top: 8px; display: none; }
-  .sec-input-wrap.show { display: block; }
+  #secWrap { margin-top: 22px; } .sec-fl input { margin-top: 8px; } .sec-fl .mk-hint { margin: 7px 0 0; }
+  .cf-text { width: 100%; margin-top: 12px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; }
+  .sec-h { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; } .sec-h b { flex: 1; min-width: 120px; }
   .dup-warn .btn { margin-top: 10px; }
 
   /* Taslama dikeltme zolagy */
@@ -513,6 +514,8 @@
   .ord-row input { width: 54px; min-height: 40px; text-align: center; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--ink); font-size: 14px; }
   .ord-row button { width: 42px; min-height: 42px; border: 1px solid var(--line); border-radius: 9px; background: none; color: var(--ink); font-size: 17px; cursor: pointer; }
   .ord-row button:disabled { opacity: .3; }
+  .ord-row select { width: 150px; min-height: 40px; padding: 0 6px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--ink); font-size: 13px; }
+  @media (max-width: 620px) { .ord-row { flex-wrap: wrap; } .ord-row span { flex: 1 1 60%; } .ord-row select { flex: 1; width: auto; } }
   .chg { width: 100%; min-height: 46px; margin-bottom: 10px; border: 1px solid #C0DD97; border-radius: 12px; background: #EAF3DE; color: #27500A; font-weight: 600; font-size: 13.5px; padding: 8px 14px; }
   .new-poem { width: 100%; min-height: 52px; font-size: 15px; border-radius: 13px; margin-bottom: 10px; }
   .filt { margin: 2px 0 6px; }
@@ -1159,8 +1162,14 @@
           <div class="counter" id="poemCounter"></div>
           <div class="mk-hint">Sözi ýa-da setirleri saýla, soň ýokardaky düwmä bas. Ýene bassaň aýrylýar.</div>
         </div>
+        <div class="fl sec-fl no-corr" id="secWrap">
+          <label for="poemSec">Haýsy bölümde?</label>
+          <select id="poemSec" onchange="secPicked()"></select>
+          <input id="poemSecNew" type="text" hidden aria-label="Täze bölümiň ady" placeholder="Täze bölümiň ady: Poemalar, Rubagylar" oninput="edChanged()">
+          <div class="mk-hint">Diňe şu goşgy geçýär. Beýleki goşgular öz bölüminde galýar.</div>
+        </div>
         <details class="extra" id="poemExtra">
-          <summary>Goşmaça: epigraf, bölüm, bentlere bölmek</summary>
+          <summary>Goşmaça: epigraf, bentlere bölmek</summary>
           <div class="fl no-corr">
             <label for="stanzaSize">Bentlere böl: näçe setirden?</label>
             <div style="display:flex;gap:8px;"><input type="number" id="stanzaSize" value="4" min="2" max="20" style="width:80px;"><button class="btn btn-outline btn-sm" onclick="autoStanza()">Böl</button></div>
@@ -1168,18 +1177,6 @@
           <div class="fl">
             <label for="poemEpigraph">Epigraf</label>
             <input id="poemEpigraph" type="text" placeholder="Goşgynyň öňünden gelýän setir" oninput="edChanged()">
-          </div>
-          <div class="fl">
-            <label>Bölüm</label>
-            <div class="seg">
-              <button id="secm_keep" class="on" onclick="setSectionMode('keep')">Öňküde galsyn</button>
-              <button id="secm_new" class="no-corr" onclick="setSectionMode('new')">Täze bölüm</button>
-              <button id="secm_none" class="no-corr" onclick="setSectionMode('none')">Bölümsiz</button>
-            </div>
-            <div class="sec-input-wrap" id="secInputWrap">
-              <input id="poemSection" type="text" placeholder="Bölümiň ady: Lirika, Rubagylar" oninput="edChanged()">
-            </div>
-            <div class="mk-hint" id="secHint" style="margin:7px 0 0;"></div>
           </div>
         </details>
         <div class="dup-warn" id="dupWarn"></div>
@@ -1621,9 +1618,6 @@ const RU={"Panel özi düzedip bilýär":"Панель исправит сама
 "Täze tertip ýatda saklanmasynmy?":"Не сохранять новый порядок?",
 "Hawa, ýatyr":"Да, отменить",
 "Täze tertip saklandy":"Новый порядок сохранён",
-"Goşgy öňünden gelýän bölümde galar.":"Стих останется в том же разделе, что и предыдущий.",
-"Şu goşgudan täze bölüm başlar. Şol bölümdäki indiki goşgulara gaýtadan ýazmak hökman däl.":"С этого стиха начнётся новый раздел. Для следующих стихов раздела писать его снова не нужно.",
-"Şu goşgudan başlap bölüm ýatyrlar, indiki goşgular umumy sanawda durar.":"С этого стиха раздел заканчивается, следующие стихи будут в общем списке.",
 "Taslama dikeldildi":"Черновик восстановлен",
 "Atsyz":"Без названия",
 "Uzyn goşgy, ýöne bentlere bölünmändir. Bölmeli bolsa: «Goşmaça».":"Стих длинный, но не разбит на строфы. Разбить можно в разделе «Дополнительно».",
@@ -1988,14 +1982,26 @@ const RU={"Panel özi düzedip bilýär":"Панель исправит сама
 "Gerek däl":"Не нужно",
 "Haýsy şahyra?":"Какому поэту?",
 "Sözi ýa-da setirleri saýla, soň ýokardaky düwmä bas. Ýene bassaň aýrylýar.":"Выделите слово или строки и нажмите кнопку сверху. Нажмёте ещё раз — уберётся.",
-"Goşmaça: epigraf, bölüm, bentlere bölmek":"Дополнительно: эпиграф, раздел, разбивка на строфы",
 "Bentlere böl: näçe setirden?":"Разбить на строфы: по сколько строк?",
 "Böl":"Разбить",
 "Goşgynyň öňünden gelýän setir":"Строка перед стихом",
+"Haýsy bölümde?":"В каком разделе?",
+"Täze bölümiň ady":"Название нового раздела",
+"Täze bölümiň ady: Poemalar, Rubagylar":"Название нового раздела: Poemalar, Rubagylar",
+"Diňe şu goşgy geçýär. Beýleki goşgular öz bölüminde galýar.":"Переходит только этот стих. Остальные стихи остаются в своих разделах.",
+"Goşmaça: epigraf, bentlere bölmek":"Дополнительно: эпиграф, разбивка на строфы",
+"Bolýar":"Готово",
+"Adyny üýtget":"Переименовать",
+"Bölümi aýyr":"Убрать раздел",
+"Bölümiň ady":"Название раздела",
+"Bölümiň ady üýtgedildi":"Раздел переименован",
+"Tertip we bölümler":"Порядок и разделы",
+"Bölüm: her goşgynyň ýanyndaky sanawdan saýla, diňe şol goşgy geçýär.":"Раздел: выберите в списке рядом со стихом, перейдёт только этот стих.",
+"+ Täze bölüm…":"+ Новый раздел…",
+"Täze bölümiň adyny ýaz":"Введите название нового раздела",
 "Bölüm":"Раздел",
 "Öňküde galsyn":"Как раньше",
 "Täze bölüm":"Новый раздел",
-"Bölümiň ady: Lirika, Rubagylar":"Название раздела: Lirika, Rubagylar",
 "Programmada şeýle görner":"Так будет в приложении",
 "Korrektor hökmünde diňe ady, ýaşan ýyllary we terjimehaly düzedip bilersiňiz. Surat we döwür üýtgemeýär.":"Как корректор вы можете исправлять только имя, годы жизни и биографию. Портрет и эпоха не меняются.",
 "Şahyryň suraty":"Портрет поэта",
@@ -2195,7 +2201,7 @@ async function chooseLang(l){
 const API = 'https://functions.yandexcloud.net/d4eo3o1jdsg8ed74gccl';
 let auth=null, me=null, poets=[], curPoetId=null, curPoems=[], editingPoemId=null, editingPoetId=null, pickedImagePath=null, poemSort='old', lastPublished=null, catalogVersion=null, needsMigration=false, poetVisFilter='all';
 let poetSortMode='era', eraFilter='all', poemsCache={}, poemQuery='';
-let edDirty=false, sectionMode='keep', bulkPoems=[], searchTimer=null, draftTimer=null, bulkTimer=null;
+let edDirty=false, secWas='', bulkPoems=[], searchTimer=null, draftTimer=null, bulkTimer=null;
 
 function isCorrector(){ const r=String(me&&me.role||'').toLowerCase(); return r==='corrector'||r==='korrektor'; }
 function b64(s){ return btoa(unescape(encodeURIComponent(s))); }
@@ -2272,6 +2278,12 @@ function askConfirm(msg,opts){
     document.getElementById('cfOverlay').classList.add('open');
     ok.focus();
   });
+}
+/// Gysga ýazgy soraýar. Ýatyrylsa boş setir.
+async function askText(label,val){
+  const p=askConfirm(label+'<input id="cfText" class="cf-text" onkeydown="if(event.key===\'Enter\'){event.preventDefault();cfDone(true);}">',{okText:T('Bolýar'),noText:T('Ýatyr'),icon:'✏️'});
+  const el=document.getElementById('cfText'); el.value=val||''; el.focus(); el.select();
+  return await p?el.value.trim():'';
 }
 function cfDone(v){
   document.getElementById('cfOverlay').classList.remove('open');
@@ -2940,15 +2952,14 @@ function renderPoetMain(poet){
   } else if(curPoems.length===0){ html+='<div class="hint">'+(isCorrector()?T('Bu şahyryň entek goşgusy ýok'):T('Bu şahyryň entek goşgusy ýok — ýokardaky düwme bilen goşup bilersiňiz'))+'</div>'; }
   else{
     const sorted=curPoems.slice().sort(function(a,b){ return poemSort==='old' ? (a.sortOrder||0)-(b.sortOrder||0) : (b.sortOrder||0)-(a.sortOrder||0); });
+    const secs=sectionMap(curPoems), named=sorted.some(function(pm){ return secs[pm.id]; });
     let activeSec=null;
     sorted.forEach(function(pm){
-      const raw=pm.section;
-      if(raw!=null && String(raw).trim()===''){
-        activeSec=null;
-      } else if(raw!=null && String(raw).trim()!=='' && String(raw).trim()!==activeSec){
-        activeSec=String(raw).trim();
-        html+='<div class="era-h">'+esc(activeSec)+'</div>';
+      const sec=secs[pm.id];
+      if(named&&sec!==activeSec){
+        html+='<div class="era-h sec-h"><b>'+(esc(sec)||T('Bölümsiz'))+'</b>'+(sec?'<button class="btn btn-outline btn-sm" onclick="renameSection(\''+pm.id+'\')">'+T('Adyny üýtget')+'</button>':'')+'</div>';
       }
+      activeSec=sec;
       html+='<div class="poem-item" onclick="openPoemEditor(\''+pm.id+'\')">'+
         '<div class="pt">'+esc(poemName(pm))+'</div>'+
         '<div class="pe">'+esc(listPreview(pm.text))+'</div></div>';
@@ -3534,24 +3545,77 @@ async function doMakeBackup(){
 // Her goşgynyň degişli bölümi (`sec`) özi bilen ýöreýär. Bölüm çäginden
 // geçilende ilki diňe bölümi çalşylýar — bölüm hiç wagt ikä bölünmeýär.
 let ordList=[], ordDirty=false;
-function startOrder(){
-  let sec='';
-  ordList=curPoems.slice().sort(function(a,b){ return (a.sortOrder||0)-(b.sortOrder||0); }).map(function(pm){
+// Bellik faýlda bölümiň diňe ilkinji goşgusynda durýar: { goşgynyň id-si: bölümi }.
+function sectionMap(list){
+  const m={}; let sec='';
+  list.slice().sort(function(a,b){ return (a.sortOrder||0)-(b.sortOrder||0); }).forEach(function(pm){
     if(pm.section!=null) sec=String(pm.section).trim();
-    return { id:pm.id, sec:sec, name:poemName(pm) };
+    m[pm.id]=sec;
+  });
+  return m;
+}
+const SEC_NEW='\n';
+function secOptions(names,cur){
+  return ['' ].concat(names.filter(function(x,i){ return x&&names.indexOf(x)===i; })).map(function(x){
+    return '<option value="'+esc(x).replace(/"/g,'&quot;')+'"'+(x===cur?' selected':'')+'>'+(esc(x)||T('Bölümsiz'))+'</option>';
+  }).join('')+'<option value="'+SEC_NEW+'">'+T('+ Täze bölüm…')+'</option>';
+}
+async function renameSection(pid){
+  const pm=curPoems.find(function(p){ return p.id===pid; }), id=curPoetId;
+  const was=sectionMap(curPoems)[pid], now=await askText(T('Bölümiň ady'),was);
+  if(!now||now===was) return;
+  // Tertip «Täzeden könä» bolsa-da, bellik bölümiň iň ilkinji goşgusynda.
+  const list=curPoems.slice().sort(function(a,b){ return (a.sortOrder||0)-(b.sortOrder||0); });
+  let i=list.indexOf(pm); while(i>0&&!(list[i].section!=null&&String(list[i].section).trim()===was)) i--;
+  const o=list[i];
+  try{
+    await api('?action=poem','PUT',{ poetId:id, poemId:o.id, section:now, prev:{ title:o.title||'', text:o.text||'', epigraph:o.epigraph||'', section:o.section==null?null:String(o.section) } });
+    await refreshPoets(); markChanged(id); await selectPoet(id); toast(T('Bölümiň ady üýtgedildi'),'ok');
+  }catch(e){ toast(e.message,'err'); }
+}
+function startOrder(){
+  const m=sectionMap(curPoems);
+  ordList=curPoems.slice().sort(function(a,b){ return (a.sortOrder||0)-(b.sortOrder||0); }).map(function(pm){
+    return { id:pm.id, sec:m[pm.id], name:poemName(pm) };
   });
   ordDirty=false; renderOrder(); window.scrollTo(0,0);
 }
 function renderOrder(){
-  let sec='';
-  document.getElementById('poetMain').innerHTML=T('<div class="ord-bar"><b>Tertip</b><button class="btn btn-gold btn-sm" id="ordSave" onclick="saveOrder()">Ýatda sakla</button><button class="btn btn-outline btn-sm" onclick="cancelOrder()">Ýatyr</button></div>')+
+  let sec=null;
+  const names=ordList.map(function(o){ return o.sec; }), named=names.some(Boolean);
+  document.getElementById('poetMain').innerHTML=T('<div class="ord-bar"><b>Tertip we bölümler</b><button class="btn btn-gold btn-sm" id="ordSave" onclick="saveOrder()">Ýatda sakla</button><button class="btn btn-outline btn-sm" onclick="cancelOrder()">Ýatyr</button></div>')+
+    T('<p class="view-note">Bölüm: her goşgynyň ýanyndaky sanawdan saýla, diňe şol goşgy geçýär.</p>')+
     T('<p class="view-note">↑ ↓ bilen süýşür. Uzaga geçirmek üçin öňündäki belgini üýtget.</p>')+
     ordList.map(function(o,i){
-      const h=o.sec!==sec?'<div class="era-h">'+(esc(o.sec)||T('Bölümsiz'))+'</div>':''; sec=o.sec;
+      const h=named&&o.sec!==sec?'<div class="era-h sec-h"><b>'+(esc(o.sec)||T('Bölümsiz'))+'</b>'+(o.sec?'<button class="btn btn-outline btn-sm" onclick="ordRename('+i+')">'+T('Adyny üýtget')+'</button><button class="btn btn-outline btn-sm" onclick="ordDrop('+i+')">'+T('Bölümi aýyr')+'</button>':'')+'</div>':''; sec=o.sec;
       return h+'<div class="ord-row" id="ord_'+i+'"><input type="number" inputmode="numeric" min="1" max="'+ordList.length+'" value="'+(i+1)+T('" aria-label="Ýeri" onchange="orderTo(')+i+',this.value)"><span>'+esc(o.name)+'</span>'+
+        '<select aria-label="'+T('Bölüm')+'" onchange="ordSec('+i+',this.value)">'+secOptions(names,o.sec)+'</select>'+
         T('<button aria-label="Ýokaryk"')+(i===0&&!o.sec?' disabled':'')+' onclick="orderMove('+i+T(',-1)">↑</button><button aria-label="Aşak"')+(i===ordList.length-1?' disabled':'')+' onclick="orderMove('+i+',1)">↓</button></div>';
     }).join('');
 }
+// Serwerdäki `sectionSlot` bilen bir düzgün.
+function ordPlace(o,sec){
+  const secs=ordList.map(function(x){ return x.sec; }), last=secs.lastIndexOf(sec), first=secs.findIndex(Boolean);
+  o.sec=sec;
+  ordList.splice(sec?(last<0?secs.length:last+1):first<0?secs.length:first>0?first:last+1,0,o);
+}
+function ordKeep(){ const y=window.scrollY; ordDirty=true; renderOrder(); window.scrollTo(0,y); }
+async function ordSec(i,v){
+  const o=ordList[i];
+  if(v===SEC_NEW) v=await askText(T('Täze bölümiň ady'),'');
+  else if(v===o.sec) return;
+  if(!v&&document.querySelector('#ord_'+i+' select').value===SEC_NEW){ renderOrder(); return; }
+  if(v===o.sec){ renderOrder(); return; }
+  ordList.splice(i,1); ordPlace(o,v); ordKeep();
+  toast('«'+o.name+'» → '+(v||T('Bölümsiz')),'ok');
+}
+function ordGroup(i){ let j=i; while(j<ordList.length&&ordList[j].sec===ordList[i].sec) j++; return j-i; }
+async function ordRename(i){
+  const now=await askText(T('Bölümiň ady'),ordList[i].sec); if(!now||now===ordList[i].sec) return;
+  for(let n=ordGroup(i);n--;) ordList[i+n].sec=now;
+  ordKeep();
+}
+function ordDrop(i){ ordList.splice(i,ordGroup(i)).forEach(function(o){ ordPlace(o,''); }); ordKeep(); }
 function orderShow(from,to){
   const top=document.getElementById('ord_'+from).getBoundingClientRect().top;
   ordDirty=true; renderOrder();
@@ -3598,29 +3662,24 @@ function setEdTab(showPv){
   document.getElementById('pt_view').classList.toggle('on',showPv);
   if(showPv) updatePoemPreview();
 }
-function setSectionMode(m,silent){
-  // Korrektor razdeli üýtgedip bilmeýär — diňe bar adyň ýalňyşyny düzedýär.
-  // (silent=true — goşgy açylanda programmanyň özi çagyrýar, oňa rugsat.)
-  if(!silent && isCorrector() && m!=='keep') return;
-  sectionMode=m;
-  ['keep','new','none'].forEach(function(x){ document.getElementById('secm_'+x).classList.toggle('on',x===m); });
-  document.getElementById('secInputWrap').classList.toggle('show',m==='new');
-  const hints={
-    keep:T('Goşgy öňünden gelýän bölümde galar.'),
-    new:T('Şu goşgudan täze bölüm başlar. Şol bölümdäki indiki goşgulara gaýtadan ýazmak hökman däl.'),
-    none:T('Şu goşgudan başlap bölüm ýatyrlar, indiki goşgular umumy sanawda durar.')
-  };
-  document.getElementById('secHint').textContent=hints[m];
-  if(!silent){
-    if(m==='new') document.getElementById('poemSection').focus();
-    edChanged();
-  }
+// Goşgynyň bölümi. Täze goşgy öz-özünden bölümsiz bolýar; ähli goşgusy
+// bölümlerde bolan şahyrda soňky bölüme düşýär (serwerdäki `defaultSection`).
+function fillSections(poemId){
+  const m=sectionMap(curPoetId?curPoems:[]), names=Object.keys(m).map(function(k){ return m[k]; });
+  const last=curPoems.slice().sort(function(a,b){ return (a.sortOrder||0)-(b.sortOrder||0); }).pop();
+  secWas=poemId?m[poemId]||'':(!names.length||names.includes('')?'':m[last.id]);
+  document.getElementById('poemSec').innerHTML=secOptions(names,secWas);
+  const n=document.getElementById('poemSecNew'); n.value=''; n.hidden=true;
+  document.getElementById('secWrap').hidden=!curPoetId;
 }
-function poemSectionPayload(){
-  if(sectionMode==='none') return '';
-  if(sectionMode==='keep') return null;
-  const v=document.getElementById('poemSection').value.trim();
-  return v==='' ? null : v;
+function secPicked(){
+  const n=document.getElementById('poemSecNew'); n.hidden=document.getElementById('poemSec').value!==SEC_NEW;
+  if(!n.hidden) n.focus();
+  edChanged();
+}
+function secValue(){
+  const v=document.getElementById('poemSec').value;
+  return v===SEC_NEW?document.getElementById('poemSecNew').value.trim():v;
 }
 
 // ----- Taslama (awto-ýatda saklama) -----
@@ -3636,7 +3695,7 @@ function saveDraft(){
     const d={ poetId:curPoetId||null, poemId:editingPoemId||null,
       title:document.getElementById('poemTitle').value,
       epigraph:document.getElementById('poemEpigraph').value,
-      sectionMode:sectionMode, sectionVal:document.getElementById('poemSection').value,
+      sec:secValue(),
       text:document.getElementById('poemText').value, ts:Date.now() };
     if(d.title.trim()||d.text.trim()) localStorage.setItem(DRAFT_KEY,JSON.stringify(d));
   }catch(e){}
@@ -3647,8 +3706,11 @@ function restoreDraft(){
   const d=getDraft(); if(!d) return;
   document.getElementById('poemTitle').value=d.title||'';
   document.getElementById('poemEpigraph').value=d.epigraph||'';
-  document.getElementById('poemSection').value=d.sectionVal||'';
-  setSectionMode(d.sectionMode||'keep',true);
+  if(d.sec!=null&&d.sec!==secValue()){
+    const sel=document.getElementById('poemSec'), n=document.getElementById('poemSecNew');
+    sel.value=d.sec; n.hidden=sel.selectedIndex>=0;
+    if(!n.hidden){ sel.value=SEC_NEW; n.value=d.sec; }
+  }
   document.getElementById('poemText').value=d.text||'';
   richLoad();
   document.getElementById('draftBar').classList.remove('show');
@@ -4130,7 +4192,7 @@ function updatePoemPreview(){
   renderIssues();
   const parts=poemParts(), title=parts.title, text=parts.text;
   const epi=document.getElementById('poemEpigraph').value.trim();
-  const sec=sectionMode==='new'?document.getElementById('poemSection').value.trim():'';
+  const sec=secValue();
   const pv=document.getElementById('poemPreview');
   const cnt=document.getElementById('poemCounter');
   if(!title&&!text.trim()){
@@ -4195,28 +4257,17 @@ function openPoemEditor(poemId){
     document.getElementById('poemModalTitle').textContent=isCorrector()?T('Goşgyny düzetmek'):T('Goşgyny üýtgetmek');
     document.getElementById('poemTitle').value=hasRealTitle(pm.title)?pm.title:'';
     document.getElementById('poemEpigraph').value=pm.epigraph||'';
-    if(pm.section!=null && String(pm.section).trim()===''){
-      document.getElementById('poemSection').value='';
-      setSectionMode('none',true);
-    } else if(pm.section!=null){
-      document.getElementById('poemSection').value=String(pm.section);
-      setSectionMode('new',true);
-    } else {
-      document.getElementById('poemSection').value='';
-      setSectionMode('keep',true);
-    }
     document.getElementById('poemText').value=pm.text||'';
     del.style.display='inline-block';
   } else {
     document.getElementById('poemModalTitle').textContent=T('Täze goşgy');
     document.getElementById('poemTitle').value='';
     document.getElementById('poemEpigraph').value='';
-    document.getElementById('poemSection').value='';
-    setSectionMode('keep',true);
     document.getElementById('poemText').value='';
     del.style.display='none';
   }
-  document.getElementById('poemExtra').open=!!document.getElementById('poemEpigraph').value||sectionMode!=='keep';
+  document.getElementById('poemExtra').open=!!document.getElementById('poemEpigraph').value;
+  fillSections(poemId);
   richLoad();
   navGuard();
   edDirty=false;
@@ -4240,6 +4291,7 @@ async function onPoemPoetPick(){
     curPoetId=id;
     curPoems=await api('?action=poems&poetId='+encodeURIComponent(id));
     poemsCache[id]=curPoems;
+    fillSections(null);
   }
 }
 async function closePoemEditor(force){
@@ -4329,10 +4381,12 @@ function localDups(text,skipId){
 async function savePoem(force){
   const parts=poemParts(), title=parts.title, text=parts.text.trim();
   const epigraph=document.getElementById('poemEpigraph').value.trim();
-  const section=poemSectionPayload();
+  const sec=secValue(), sectionName=!isCorrector()&&(!editingPoemId||sec!==secWas)?sec:undefined;
   if(!curPoetId){ toast(T('Ilki şahyry saýlaň'),'err'); return; }
   if(!title){ toast(T('Goşgynyň adyny ýazyň'),'err'); document.getElementById('poemTitle').focus(); return; }
   if(!text){ toast(T('Goşgynyň tekstini ýazyň'),'err'); rich.focus(); return; }
+
+  if(!sec&&document.getElementById('poemSec').value===SEC_NEW){ toast(T('Täze bölümiň adyny ýaz'),'err'); document.getElementById('poemSecNew').focus(); return; }
 
   // Ýalňyş bar bolsa bir gezek duruzýar; ýene bassa bolşy ýaly saklanýar.
   const key=title+'\n'+text;
@@ -4369,11 +4423,11 @@ async function savePoem(force){
     if(editingPoemId){
       // Köne nusgany hem ugradýarys — bekent muny log-a ýazsa, «näme üýtgedi» görkezilýär
       const old=curPoems.find(function(p){ return p.id===editingPoemId; })||{};
-      saved=await api('?action=poem','PUT',{ poetId:curPoetId, poemId:editingPoemId, title:title, text:text, epigraph:epigraph, section:section,
-        prev:{ title:old.title||'', text:old.text||'', epigraph:old.epigraph||'', section:old.section==null?null:String(old.section) } });
+      saved=await api('?action=poem','PUT',{ poetId:curPoetId, poemId:editingPoemId, title:title, text:text, epigraph:epigraph, sectionName:sectionName,
+        prev:{ title:old.title||'', text:old.text||'', epigraph:old.epigraph||'' } });
       toast(T('Goşgy üýtgedildi'),'ok');
     } else {
-      saved=await api('?action=poem','POST',{ poetId:curPoetId, title:title, text:text, epigraph:epigraph, section:section });
+      saved=await api('?action=poem','POST',{ poetId:curPoetId, title:title, text:text, epigraph:epigraph, sectionName:sectionName });
       toast(T('Goşgy goşuldy'),'ok');
     }
     markChanged(curPoetId);
@@ -4382,7 +4436,8 @@ async function savePoem(force){
     const pid=curPoetId, pop=!!popBack, list=curPoems;
     closePoemEditor(true);
     const pm=saved&&saved.poem;
-    if(pm&&pm.id){
+    // Bölüm üýtgese beýleki goşgularyň belgisi hem üýtgeýär: sanaw täzeden alynýar.
+    if(pm&&pm.id&&!saved.moved){
       // Serwer ýazylan goşgyny gaýtarýar — ähli sanawy täzeden garaşmak gerek däl.
       const isNew=!list.some(function(x){ return x.id===pm.id; }), p=poets.find(function(x){ return x.id===pid; });
       poemsCache[pid]=isNew?list.concat([pm]):list.map(function(x){ return x.id===pm.id?pm:x; });
