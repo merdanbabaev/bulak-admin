@@ -1005,6 +1005,8 @@
         <input type="file" id="packFile" accept=".json,application/json" style="display:none" onchange="packPicked(event)">
         <button class="more-row no-corr" onclick="document.getElementById('subFile').click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg><span><b>Gelen goşgular faýlyny aç</b><small>Poçtadan gelen faýl. Ilki gizlin durýar</small></span></button>
         <input type="file" id="subFile" accept=".json,application/json" style="display:none" onchange="subPicked(event)">
+        <button class="more-row" id="tabWorks" onclick="worksOpen()" style="display:none;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7zM11 18h2M12 7v6M9.500 10.500l2.500 2.500 2.500-2.500"/></svg><span><b>Programmadan gelen goşgular</b><small>Dolandyryjylar ugradýar, sen kabul edýärsiň</small></span><span class="badge" id="worksBadge" style="display:none;">0</span></button>
+        <button class="more-row" id="tabDevices" onclick="devicesOpen()" style="display:none;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7zM11 18h2"/></svg><span><b>Programma giren telefonlar</b><small>Ýiten telefony şu ýerden çykar</small></span></button>
         <button class="more-row no-corr" onclick="openPoetEditor(null)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.500-6 8-6M18 14v7M14.500 17.500h7"/></svg><span><b>Täze şahyr goş</b><small>Ady, ýyllary, suraty</small></span></button>
         <button class="more-row no-corr" id="tabNotice" onclick="switchTab('notice')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg><span><b>Okyjylara bildiriş</b><small>Telefonlara gysga habar iber</small></span></button>
         <button class="more-row no-corr" id="tabHero" onclick="switchTab('hero')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5"/></svg><span><b>Baş sahypanyň slaýdlary</b><small>Programmanyň ýokarsyndaky suratly habarlar</small></span></button>
@@ -1383,6 +1385,14 @@
   </div>
 </div>
 
+<div class="overlay" id="appOverlay">
+  <div class="modal" style="max-width:640px;" role="dialog" aria-modal="true" aria-labelledby="appTitle">
+    <div class="modal-head"><h3 id="appTitle"></h3>
+      <button class="icon-btn" onclick="appClose()" aria-label="Ýap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="modal-body" id="appBody"></div>
+  </div>
+</div>
+
 <div class="overlay" id="subOverlay">
   <div class="modal" style="max-width:640px;" role="dialog" aria-modal="true" aria-labelledby="subTitle">
     <div class="modal-head"><h3 id="subTitle">Gelen goşgular</h3>
@@ -1429,6 +1439,29 @@
 // Täze ýazgy goşsaň: T('…') bilen ýaz we rusçasyny `RU`-a goş.
 const RU={"Panel özi düzedip bilýär":"Панель исправит сама","Özüň görmeli":"Нужно посмотреть самому","Düzedilenler":"Исправленные","Ýalňyş tapylmady":"Ошибок не найдено","Näme üýtgändigi şu ýerde. Okyjylara barmagy üçin «Ýetir» bölüminde neşir et.":"Здесь видно, что изменилось. Чтобы это дошло до читателей, опубликуйте в разделе «Публикация».","Gyzyl aýrylýar, ýaşyl goýulýar. Goşgy dogry bolsa «Dogry» bas, sanawdan birýolla aýrylýar.":"Красное убирается, зелёное ставится. Если стих верный, нажмите «Верно», и он навсегда уйдёт из списка.","Bilgeşleýin şeýle ýazylan bolsa «Dogry» bas, sanawdan birýolla aýrylýar.":"Если так написано специально, нажмите «Верно», и стих навсегда уйдёт из списка.","Sanawdan aýryldy":"Убрано из списка","Yzyna getir":"Вернуть","Düzedildi. «Düzedilenler» sanawynda":"Исправлено. Смотрите в списке «Исправленные»","Ähli goşgularda ýalňyş harpy, artyk boşlugy we gutarmadyk ady gözleýär. Özüň basmasaň hiç zat üýtgemeýär.":"Ищет во всех стихах неверные буквы, лишние пробелы и незаконченные названия. Пока вы не нажмёте, ничего не меняется.","Başgalaryň täze düzedişleri. Setire bas, näme üýtgänini gör. «Gördüm» diýseň, sanawdan aýrylýar.":"Новые правки других людей. Нажмите на строку, чтобы увидеть изменение. После «Просмотрено» правка уйдёт из списка.","Seniň garaşýan düzedişleriň. Admin görenden soň sanawdan aýrylýar.":"Ваши правки, которые ждут проверки. Когда администратор их просмотрит, они уйдут из списка.","✓ Täze düzediş ýok":"✓ Новых правок нет","Öňkileri görkez":"Показать прежние","Öňkileri gizle":"Скрыть прежние","Dil ýatda saklandy":"Язык сохранён","Dil diňe şu enjamda ýatda galdy":"Язык запомнен только на этом устройстве","Dil":"Язык","Şahyr üýtgetdi":"Изменён поэт","Şahyry gizledi":"Поэт скрыт","Şahyry görkezdi":"Поэт показан","Neşir etdi (şahyr)":"Опубликован поэт","sany":"шт.",
 "Näsazlyk":"Ошибка",
+"Programmadan gelen goşgular":"Стихи из приложения",
+"Dolandyryjylar ugradýar, sen kabul edýärsiň":"Присылают управляющие, принимаешь ты",
+"Programma giren telefonlar":"Телефоны в приложении",
+"Ýiten telefony şu ýerden çykar":"Потерянный телефон можно отключить здесь",
+"Aç":"Открыть",
+"Täze iş ýok":"Новых нет",
+"Entek hiç bir telefon girmändir":"Пока ни один телефон не вошёл",
+"Sanawdan aýyr":"Убрать из списка",
+"Çykar":"Отключить",
+"Iş sanawdan aýrylýar. Bazada hiç zat üýtgemeýär.":"Запись уйдёт из списка. База не изменится.",
+"Bu telefon programmadan çykarylýar. Gaýtadan girmek üçin parol gerek bolar.":"Телефон будет отключён от приложения. Для входа снова понадобится пароль.",
+"Telefon çykaryldy":"Телефон отключён",
+"Ugradan":"Отправил",
+"Bellik":"Заметка",
+"düzediş":"правок",
+"poz teklibi":"на удаление",
+"şahyryň maglumaty":"данные поэта",
+"Bu işde pozmak teklibi ýa-da şahyryň maglumaty bar. Ony programmada aç.":"Здесь есть предложение удалить или данные поэта. Открой это в приложении.",
+"Bu telefon çykarylypdyr. Gaýtadan giriň.":"Телефон отключён. Войдите снова.",
+"Muny diňe panelde edip bolýar":"Это можно сделать только в панели",
+"Korrektor diňe «Bulak - dolandyryş» programmasyndan girip bilýär":"Корректор может войти только через приложение «Bulak - dolandyryş»",
+"Bu iş eýýäm seredilipdir":"Эта запись уже обработана",
+"Telefon öçürilmedi. Gaýtadan synanyşyň.":"Телефон не отключён. Попробуйте ещё раз.",
 "Hawa":"Да",
 "Ýok":"Нет",
 "Hawa,":"Да,",
@@ -2595,7 +2628,7 @@ async function doLogin(){
     document.body.classList.toggle('role-corrector', corr);
     document.getElementById('login').style.display='none';
     document.getElementById('app').style.display='block';
-    ['tabLog','tabTrash','moreSeal'].forEach(id=>{ document.getElementById(id).style.display=me.role==='admin'?'flex':'none'; });
+    ['tabLog','tabTrash','moreSeal','tabWorks','tabDevices'].forEach(id=>{ document.getElementById(id).style.display=me.role==='admin'?'flex':'none'; });
     switchTab('poets');
     renderPoets(); renderWelcome();
     if(!corr) loadPending();
@@ -2868,6 +2901,7 @@ function switchTab(name){
   });
   document.getElementById('checkBar').classList.toggle('show',g==='check');
   document.getElementById('moreBar').classList.toggle('show',g==='more'&&name!=='more');
+  if(name==='more') worksCount();
   if(name==='log') loadLog();
   if(name==='trash') loadTrash();
   if(name==='send') renderDashboard();
@@ -5928,6 +5962,7 @@ async function packPicked(ev){
     const d=JSON.parse(await file.text());
     const str=function(v){ return typeof v==='string'&&v.trim(); };
     d.poems=d.poems||[]; d.edits=d.edits||[]; const m=d.merge;
+    if(d.info||(d.deletes||[]).length){ toast(T('Bu işde pozmak teklibi ýa-da şahyryň maglumaty bar. Ony programmada aç.'),'err'); return; }
     if(d.format!=='bulak-pack-1'||!d.poems.length&&!d.edits.length&&!m||
       m&&!(str(m.poetId)&&str(m.title)&&str(m.text)&&Array.isArray(m.items)&&m.items.length>1&&m.items.every(function(i){ return str(i.id)&&str(i.title)&&str(i.text); }))||
       d.poems.length&&!(d.poet&&str(d.poet.fullName))||
@@ -5960,6 +5995,7 @@ async function packCheck(){
       m.state=cur[m.poetId].some(function(x){ return packSame(x.text,m.text); })?'done':
         m.items.every(function(i){ const x=by.get(i.id); return x&&x.text===i.text&&x.title===i.title; })?'new':'changed'; }
     packShow();
+    await workFinish();
   }catch(e){ body.innerHTML='<div class="hint">'+esc(e.message)+'</div>'; }
 }
 function packShow(){
@@ -5967,7 +6003,8 @@ function packShow(){
   const st={ merge:T('birikdirilýär'), new:T('goşulýar'), edit:T('düzedilýär'), done:T('eýýäm bazada'), changed:T('bazada başgaça, degilmeýär'), gone:T('bazada tapylmady') };
   const row=function(name,state){ return '<div class="log-line"><span style="flex:1;">'+esc(name)+'</span><span class="log-time"'+(state==='changed'||state==='gone'?' style="color:var(--accent)"':'')+'>'+st[state]+'</span></div>'; };
   const known=packData.poems.length?packPoet():null;
-  let h=known?'<div class="dup-warn show" style="margin-bottom:14px;"><b>'+T('Bu şahyr bazada eýýäm bar')+': '+esc(known.fullName)+'</b><br>'+
+  let h=packData.workId?'<div style="margin-bottom:14px;overflow-wrap:anywhere;"><b>'+T('Ugradan')+':</b> '+esc(packData.from)+(packData.note?'<br><b>'+T('Bellik')+':</b> '+esc(packData.note):'')+'</div>':'';
+  h+=known?'<div class="dup-warn show" style="margin-bottom:14px;"><b>'+T('Bu şahyr bazada eýýäm bar')+': '+esc(known.fullName)+'</b><br>'+
     (news.length?T('Gaýtadan goşulmaýar. Diňe bazada ýok goşgular goşulýar.'):T('Goşgularynyň hemmesi hem bar, şonuň üçin faýl kabul edilmeýär.'))+'</div>':'';
   if(packData.poems.length){
     const img=P.image&&/^[A-Za-z0-9+/=]+$/.test(P.image.data)?'<img alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;" src="data:image/jpeg;base64,'+P.image.data+'">':'';
@@ -6030,6 +6067,70 @@ async function packSend(){
   if(fail) job.fail(T('Hemmesi ýüklenmedi: ')+fail); else job.done(isNew&&packHide?T('Baza ýüklendi. Şahyr gizlin dur'):T('Baza ýüklendi. Indi neşir et'));
 }
 function packClose(){ if(!packBusy) document.getElementById('packOverlay').classList.remove('open'); }
+
+// ----- «BULAK - DOLANDYRYŞ» PROGRAMMASY -----
+// Gelen iş «Taýýar faýl» bilen şol bir penjirede açylýar: şol bir barlag,
+// şol bir goşmak. Hemmesi baza düşen badyna iş sanawdan özi aýrylýar.
+function appOpen(title){
+  document.getElementById('appTitle').textContent=T(title);
+  document.getElementById('appBody').innerHTML='<div class="loader"><div class="spin"></div></div>';
+  document.getElementById('appOverlay').classList.add('open');
+}
+function appClose(){ document.getElementById('appOverlay').classList.remove('open'); }
+function worksBadge(n){ const b=document.getElementById('worksBadge'); b.textContent=n; b.style.display=n?'':'none'; }
+async function worksLoad(){
+  const el=document.getElementById('appBody');
+  try{
+    const list=await api('?action=works'); worksBadge(list.length);
+    el.innerHTML=list.length?list.map(function(w){
+      return '<div class="card trash-row"><div><b class="serif">'+esc(w.poet)+'</b><div class="tm">'+esc(w.from)+' · '+fmtTime(w.at)+' · '+
+        [w.poems?N(w.poems,' goşgy'):'',w.edits?w.edits+' '+T('düzediş'):'',w.deletes?w.deletes+' '+T('poz teklibi'):'',w.info?T('şahyryň maglumaty'):''].filter(Boolean).join(', ')+'</div>'+(w.note?'<div class="tx">'+esc(w.note)+'</div>':'')+'</div>'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-gold btn-sm" onclick="workOpen(\''+w.id+'\',this)">'+T('Aç')+'</button>'+
+        '<button class="btn btn-outline btn-sm" onclick="workRemove(\''+w.id+'\')">'+T('Sanawdan aýyr')+'</button></div></div>';
+    }).join(''):'<div class="hint">'+T('Täze iş ýok')+'</div>';
+  }catch(e){ el.innerHTML='<div class="hint">'+esc(e.message)+'</div>'; }
+}
+function worksOpen(){ appOpen('Programmadan gelen goşgular'); worksLoad(); }
+async function workOpen(id,btn){
+  if(packBusy) return;
+  btn.disabled=true;
+  try{
+    const w=await api('?action=work&id='+encodeURIComponent(id));
+    if(w.info||(w.deletes||[]).length){ btn.disabled=false; toast(T('Bu işde pozmak teklibi ýa-da şahyryň maglumaty bar. Ony programmada aç.'),'err'); return; }
+    const wd=w.done||{}; w.poems=w.poems.filter(function(_,i){ return !wd['n'+i]; }); w.edits=w.edits.filter(function(_,i){ return !wd['e'+i]; });
+    packData=Object.assign(w,{ workId:id }); appClose();
+    document.getElementById('packOverlay').classList.add('open');
+    await packCheck();
+  }catch(e){ btn.disabled=false; toast(e.message,'err'); worksLoad(); }
+}
+async function workFinish(){
+  const d=packData;
+  if(!d.workId||d.workDone||!d.poems.concat(d.edits).every(function(x){ return x.state==='done'; })) return;
+  try{ await api('?action=work','POST',{ id:d.workId, state:'accepted' }); d.workDone=true; }catch(e){ if(e.status===404) d.workDone=true; }
+  worksCount();
+}
+async function workRemove(id){
+  if(!await askConfirm(T('Iş sanawdan aýrylýar. Bazada hiç zat üýtgemeýär.'),{okText:T('Sanawdan aýyr')})) return;
+  try{ await api('?action=work','POST',{ id:id, state:'rejected' }); }catch(e){ toast(e.message,'err'); }
+  worksLoad();
+}
+async function worksCount(){ if(me&&me.role==='admin') try{ worksBadge((await api('?action=works')).length); }catch(e){} }
+async function devicesLoad(){
+  const el=document.getElementById('appBody');
+  try{
+    const list=await api('?action=devices');
+    el.innerHTML=list.length?list.map(function(d){
+      return '<div class="card trash-row"><div><b>'+esc(d.user)+'</b><div class="tm">'+esc(d.name)+' · '+fmtTime(d.createdAt)+'</div></div>'+
+        '<button class="btn btn-danger btn-sm" onclick="deviceRemove(\''+d.id+'\')">'+T('Çykar')+'</button></div>';
+    }).join(''):'<div class="hint">'+T('Entek hiç bir telefon girmändir')+'</div>';
+  }catch(e){ el.innerHTML='<div class="hint">'+esc(e.message)+'</div>'; }
+}
+function devicesOpen(){ appOpen('Programma giren telefonlar'); devicesLoad(); }
+async function deviceRemove(id){
+  if(!await askConfirm(T('Bu telefon programmadan çykarylýar. Gaýtadan girmek üçin parol gerek bolar.'),{okText:T('Çykar'),danger:true})) return;
+  try{ await api('?action=device','DELETE',{ id:id }); toast(T('Telefon çykaryldy'),'ok'); }catch(e){ toast(e.message,'err'); }
+  devicesLoad();
+}
 
 // ----- POÇTADAN GELEN GOŞGULAR («Goşgy ugrat») -----
 // Faýly islendik adam ugradyp biler: diňe täze goşgy alynýar, hemmesi gizlin
@@ -6494,6 +6595,7 @@ document.addEventListener('keydown', function(e){
     else if(overlayOpen('bulkOverlay')) closeBulk();
     else if(overlayOpen('packOverlay')) packClose();
     else if(overlayOpen('subOverlay')) subClose();
+    else if(overlayOpen('appOverlay')) appClose();
     else if(overlayOpen('poetOverlay')) closePoetEditor();
   }
 });
