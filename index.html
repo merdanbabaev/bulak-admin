@@ -6007,7 +6007,8 @@ async function packCheck(){
     packData.edits.forEach(function(e){
       const x=cur[e.poetId].find(function(y){ return y.id===e.poemId; });
       e.prev=x?{ title:x.title, text:x.text }:null;
-      e.state=!x?'gone':packSame(x.text,e.text)?'done':packSame(x.text,e.old)?'new':'changed';
+      // Düzediş diňe setiriň ýa bendiň bölünişi bolup biler: «done» üçin tekst birmeňzeş bolmaly.
+      e.state=!x?'gone':String(x.text).replace(/\r\n/g,'\n')===e.text?'done':packSame(x.text,e.old)?'new':packSame(x.text,e.text)?'done':'changed';
     });
     if(m){ const by=new Map(cur[m.poetId].map(function(x){ return [x.id,x]; }));
       m.state=cur[m.poetId].some(function(x){ return packSame(x.text,m.text); })?'done':
