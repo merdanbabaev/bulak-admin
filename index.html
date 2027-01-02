@@ -479,6 +479,12 @@
   .scan-poet > summary { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; font-weight: 500; }
   .scan-poet > summary span { flex: 1; } .scan-poet > summary b { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
   .scan-poet > .scan-row { padding-left: 14px; }
+  .scan-row.picked { background: var(--bg); box-shadow: inset 3px 0 0 var(--ok); }
+  .scan-row .pick { color: var(--ok); font-weight: 600; } .scan-row .pick:not(:empty)::before { content: '  ✓ '; white-space: pre; }
+  .scan-row button[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
+  #scanBar { display: none; position: sticky; bottom: 16px; z-index: 5; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding: 12px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px rgba(20,32,26,.18); }
+  @media (max-width: 980px) { #scanBar { bottom: calc(84px + env(safe-area-inset-bottom)); gap: 8px; padding: 10px 12px; } #scanBar b { min-width: 90px; } #scanBar .btn { padding-left: 12px; padding-right: 12px; } }
+  #scanBar.on { display: flex; } #scanBar b { flex: 1; min-width: 110px; }
   .scan-row.spot { cursor: default; } .spot .tm a { color: #13573B; } .spot mark { background: #FFE58A; color: inherit; border-radius: 3px; }
   .spot .row-acts { display: flex; flex-wrap: wrap; gap: 6px; }
   .spot input { width: 150px; font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; }
@@ -1124,6 +1130,7 @@
       <p class="view-note">Ähli goşgularda ýalňyş harpy, artyk boşlugy we gutarmadyk ady gözleýär. Özüň basmasaň hiç zat üýtgemeýär.</p>
       <button class="btn btn-gold" id="scanBtn" onclick="runScan()">Ähli goşgyny barla</button>
       <div id="scanBox" style="margin-top:16px;"></div>
+      <div id="scanBar" role="status"></div>
     </div>
   </div>
 
@@ -2075,6 +2082,14 @@ const RU={"Bölümler goýulýar":"Добавляются разделы","Epigr
 "Surat ýüklenmedi, şonuň üçin ýatda saklanmady. Suraty gaýtadan saýla.":"Фото не загрузилось, поэтому не сохранено. Выбери фото ещё раз.",
 "Şübheli sözler":"Сомнительные слова",
 "Harp ýalňyşyna meňzeýän sözler. Dogry bolsa «Şeýle galsyn» bas.":"Слова, похожие на опечатки. Если всё верно, нажми «Оставить так».",
+"Harp ýalňyşyna meňzeýän sözler. Dogry bolsa «Şeýle galsyn» bas. Sözleri saýla, soň hemmesini bir gezekde ýazdyr.":"Слова, похожие на опечатки. Если всё верно, нажми «Оставить так». Выбери слова, потом сохрани все сразу.",
+"Düzediler":"Будет исправлено",
+"Saýlandy":"Выбрано",
+"Saýlananlary aýyr":"Снять выбор",
+"Hemmesini ýazdyr":"Сохранить все",
+"Düzedişler ýazylýar":"Исправления сохраняются",
+"Hemmesi ýazylmady, galanlary saýlananlygyna dur: ":"Сохранилось не всё, остальное осталось выбранным: ",
+"goşgy arada üýtgäpdir, täzeden seret":"{стих изменился|стиха изменились|стихов изменились} за это время, посмотри заново",
 "Şeýle galsyn":"Оставить так",
 "Öz görnüşiň":"Свой вариант",
 "Düşündirişler":"Сноски",
@@ -2421,7 +2436,7 @@ function startJob(title,steps){
     fail:function(msg){ end(); el.remove(); if(msg) toast(msg,'err'); },
   };
 }
-window.addEventListener('beforeunload',function(e){ if(jobsOn.size){ e.preventDefault(); e.returnValue=''; } });
+window.addEventListener('beforeunload',function(e){ if(jobsOn.size||scanPicks.size){ e.preventDefault(); e.returnValue=''; } });
 /// Suraty iberýär: iberilişi göterimde, soň serweriň ýazyşy.
 function uploadImage(job,i,name,base64){
   return api('?action=image','POST',{ filename:name, dataBase64:base64 },function(v){ if(v<1) job.part(v); else job.step(i); });
@@ -2865,7 +2880,7 @@ function lockSession(){
 }
 function leaveWork(){
   document.querySelectorAll('.overlay.open').forEach(function(o){ o.classList.remove('open'); });
-  edDirty=false; heroMark(false); shareBlob=null; curPoetId=null; lockedUser=null;
+  edDirty=false; scanPicks.clear(); heroMark(false); shareBlob=null; curPoetId=null; lockedUser=null;
   document.body.classList.remove('locked','detail-open','role-corrector');
 }
 // Ilki barlag: kompýuter ukudan açylanda ilkinji hereket wagty täzelemesin.
@@ -5401,13 +5416,13 @@ function renderScan(){
 
   const row=function(f,kind,i){
     const rows=changeRows(f.t0,f.x0,f.t1,f.x1), b=function(fn,l,c){ return '<button class="btn '+(c||'btn-outline')+' btn-sm" onclick="event.stopPropagation();'+fn+'">'+l+'</button>'; };
-    const ref="'"+kind+"',"+i+",this";
-    return '<div class="scan-row" onclick="openPoemPopup(\''+f.p.id+'\',\''+f.pm.id+'\')"><div class="tm">'+esc(f.p.fullName)+(f.m?' · '+f.m:'')+'</div>'+
+    const ref="'"+kind+"',"+i+",this", on=kind!=='done'&&scanPicks.has(pickKey(f));
+    return '<div class="scan-row'+(on?' picked':'')+'" onclick="openPoemPopup(\''+f.p.id+'\',\''+f.pm.id+'\')"><div class="tm">'+esc(f.p.fullName)+(f.m?' · '+f.m:'')+'<span class="pick">'+(on?T('Düzediler'):'')+'</span></div>'+
       (f.t0===f.t1?'<div class="now">'+esc(poemName(f.pm))+'</div>':'')+
       changeHtml(rows,2)+
       '<div class="row-acts">'+
         (kind==='done'?b('scanUndo('+i+',this)',T('Yzyna al')):
-         (rows.length?b('scanFixOne('+ref+')',T('Düzet'),'btn-gold'):'')+b('scanMarkRow('+ref+')',T('Dogry')))+
+         (rows.length?b('scanFixOne('+ref+')',T('Düzet'),'btn-gold').replace('<button','<button data-pick="fix" aria-pressed="'+on+'"'):'')+b('scanMarkRow('+ref+')',T('Dogry')))+
       '</div></div>';
   };
   // Her şahyr aýratyn açylýar
@@ -5417,12 +5432,12 @@ function renderScan(){
       return '<details class="scan-poet" data-g="'+key+esc(e[0])+'"><summary><span>'+esc(p.fullName)+'</span><b>'+e[1].length+'</b></summary>'+e[1].join('')+'</details>'; }).join('');
   };
   const spot=function(f,i){
-    const s=f.s, end=s.at+s.word.length, b=function(fn,l,c){ return '<button class="btn '+c+' btn-sm" onclick="'+fn+'">'+l+'</button>'; };
-    return '<div class="scan-row spot"><div class="tm">'+esc(poemName(f.pm))+' · <a href="#" onclick="event.preventDefault();openPoemPopup(\''+f.p.id+'\',\''+f.pm.id+'\')">'+T('Goşgyny aç')+'</a></div>'+
+    const s=f.s, end=s.at+s.word.length, k=scanPicks.get(pickKey(f)), b=function(fn,l,c,d){ return '<button class="btn '+c+' btn-sm" data-pick="'+d+'" aria-pressed="'+(pickName(f,k)===d)+'" onclick="'+fn+'">'+l+'</button>'; };
+    return '<div class="scan-row spot'+(k?' picked':'')+'"><div class="tm">'+esc(poemName(f.pm))+' · <a href="#" onclick="event.preventDefault();openPoemPopup(\''+f.p.id+'\',\''+f.pm.id+'\')">'+T('Goşgyny aç')+'</a><span class="pick">'+esc(pickText(k))+'</span></div>'+
       '<div class="now">'+esc(stripMk(s.src.slice(0,s.at)))+'<mark>'+esc(s.word)+'</mark>'+esc(stripMk(s.src.slice(end)))+'</div>'+
-      '<div class="row-acts">'+b('suspSet('+i+',this)','→ '+esc(s.fix),'btn-gold')+b('suspKeep('+i+',this)',T('Şeýle galsyn'),'btn-outline')+
+      '<div class="row-acts">'+b('suspSet('+i+',this)','→ '+esc(s.fix),'btn-gold','fix')+b('suspKeep('+i+',this)',T('Şeýle galsyn'),'btn-outline','keep')+
       '<input type="text" placeholder="'+T('Öz görnüşiň')+'" aria-label="'+T('Öz görnüşiň')+'" onkeydown="if(event.key===\'Enter\')suspSet('+i+',this,this.value)">'+
-      '<button class="btn btn-outline btn-sm" onclick="suspSet('+i+',this,this.previousElementSibling.value)">'+T('Goý')+'</button></div></div>';
+      '<button class="btn btn-outline btn-sm" data-pick="own" aria-pressed="'+(pickName(f,k)==='own')+'" onclick="suspSet('+i+',this,this.previousElementSibling.value)">'+T('Goý')+'</button></div></div>';
   };
   // Sanawlar ýapyk durýar, diňe özüň açsaň görünýär
   const list=function(key,title,items,kind,note,top){
@@ -5435,42 +5450,88 @@ function renderScan(){
   box.innerHTML=
     list('done',T('Düzedilenler'),scanDone,'done',T('Näme üýtgändigi şu ýerde. Okyjylara barmagy üçin «Ýetir» bölüminde neşir et.'))+
     list('fix',T('Panel özi düzedip bilýär'),scanFixes,'fix',T('Gyzyl aýrylýar, ýaşyl goýulýar. Goşgy dogry bolsa «Dogry» bas, sanawdan birýolla aýrylýar.'),T('<button class="btn btn-gold" id="scanFixBtn" onclick="applyScan()">Hemmesini düzet</button>'))+
-    list('susp',T('Şübheli sözler'),scanSusp,'susp',T('Harp ýalňyşyna meňzeýän sözler. Dogry bolsa «Şeýle galsyn» bas.'))+
+    list('susp',T('Şübheli sözler'),scanSusp,'susp',T('Harp ýalňyşyna meňzeýän sözler. Dogry bolsa «Şeýle galsyn» bas. Sözleri saýla, soň hemmesini bir gezekde ýazdyr.'))+
     list('look',T('Özüň görmeli'),scanLook,'look',T('Bilgeşleýin şeýle ýazylan bolsa «Dogry» bas, sanawdan birýolla aýrylýar.'))+
     (scanFixes.length||scanLook.length||scanSusp.length?'':'<div class="hint">✓ '+T('Ýalňyş tapylmady')+'</div>');
   box.querySelectorAll('.scan-poet').forEach(function(d){ d.open=openG.includes(d.dataset.g); });
   box.querySelectorAll('[data-k]').forEach(function(d){ const k=keep[d.dataset.k]; if(!k) return; if(d.tagName==='DETAILS') d.open=k.o; d.querySelector('.scan-list').scrollTop=k.y; });
+  // Goşgy arada üýtgän ýa sanawdan aýrylan bolsa, onuň saýlawy hem galmaýar
+  const live=new Set(scanSusp.concat(scanFixes,scanLook).map(pickKey)); if(!scanSaving) [...scanPicks.keys()].forEach(function(k){ if(!live.has(k)) scanPicks.delete(k); });
+  scanBar();
 }
 function suspKey(id,word){ return 'w:'+id+':'+word.toLowerCase(); }
-async function suspSet(i,el,own){
+// Saýlaw diňe ekranda bellenýär. Baza «Hemmesini ýazdyr» basylanda, şahyr başyna bir gezek ýazylýar.
+const scanPicks=new Map(); let scanSaving=false;
+function pickKey(f){ return f.s?['s',f.pm.id,f.s.line,f.s.at,f.s.word].join(':'):'r:'+f.pm.id; }
+function pickName(f,k){ return !k?'':k.keep?'keep':k.fix?'fix':k.set===f.s.fix?'fix':'own'; }
+function pickText(k){ return !k?'':k.keep?T('Şeýle galsyn'):k.fix?T('Düzediler'):'→ '+k.set; }
+function scanPick(f,k,el){
+  if(scanSaving) return;
+  const key=pickKey(f), old=scanPicks.get(key), row=el.closest('.scan-row');
+  // Şol bir düwme ikinji gezek basylsa, saýlaw aýrylýar
+  if(old&&JSON.stringify(old)===JSON.stringify(k)) scanPicks.delete(key); else scanPicks.set(key,k);
+  const now=scanPicks.get(key), name=pickName(f,now);
+  row.classList.toggle('picked',!!now); row.querySelector('.pick').textContent=pickText(now);
+  row.querySelectorAll('[data-pick]').forEach(function(b){ b.setAttribute('aria-pressed',b.dataset.pick===name); });
+  scanBar();
+}
+function scanPicked(){ return scanSusp.concat(scanFixes,scanLook).filter(function(f){ return scanPicks.has(pickKey(f)); }); }
+function scanBar(){
+  const el=document.getElementById('scanBar'), n=scanPicked().length; el.classList.toggle('on',n>0&&!scanSaving);
+  el.innerHTML=n?'<b>'+T('Saýlandy')+': '+n+'</b><button class="btn btn-outline btn-sm" onclick="scanUnpick()">'+T('Saýlananlary aýyr')+'</button><button class="btn btn-gold" onclick="scanSave()">'+T('Hemmesini ýazdyr')+'</button>':'';
+}
+function scanUnpick(){ scanPicks.clear(); renderScan(); }
+async function scanSave(){
+  const picked=scanPicked(); if(scanSaving||!picked.length) return;
+  const by=new Map(), keep={}, box=document.getElementById('scanBox');
+  picked.forEach(function(f){
+    const k=scanPicks.get(pickKey(f));
+    if(k.keep){ keep[suspKey(f.pm.id,f.s.word)]='1'; return; }
+    const g=by.get(f.p.id)||by.set(f.p.id,new Map()).get(f.p.id);
+    const o=g.get(f.pm.id)||g.set(f.pm.id,{ p:f.p, pm:f.pm, sp:[], row:null }).get(f.pm.id);
+    if(f.s) o.sp.push({ s:f.s, v:k.set }); else o.row=f;
+  });
+  scanSaving=true; scanBar(); box.inert=true; box.style.opacity='.55';
+  const job=startJob(T('Düzedişler ýazylýar'),[T('Baza ýazylýar')]);
+  let done=0, skip=0, err='', at=0;
+  const drop=function(t){ picked.forEach(function(f){ if(t(f)) scanPicks.delete(pickKey(f)); }); };
+  for(const [id,g] of by){
+    const items=[...g.values()].map(function(o){
+      // Setirdäki ýerler süýşmesin: soňky sözden başlap çalyşýarys
+      const L=o.pm.text.split('\n');
+      o.sp.sort(function(a,b){ return b.s.line-a.s.line||b.s.at-a.s.at; }).forEach(function(c){
+        const l=L[c.s.line]; L[c.s.line]=l.slice(0,c.s.at)+c.v+l.slice(c.s.at+c.s.word.length);
+      });
+      let x=L.join('\n');
+      if(o.row){ x=fixAuthor(fixChars(x)); if(scanLook.includes(o.row)) x=fixSpaces(x); }
+      return { p:o.p, pm:o.pm, t0:o.pm.title, x0:o.pm.text, t1:o.row?o.row.t1:o.pm.title, x1:x };
+    });
+    try{
+      const n=await sendFixes(id,items); done+=n; skip+=items.length-n;
+      drop(function(f){ return f.p.id===id&&!scanPicks.get(pickKey(f)).keep; });
+      scanDone=items.concat(scanDone);
+      try{ poemsCache[id]=await api('?action=poems&poetId='+encodeURIComponent(id)); }
+      catch(e){ if(n===items.length) items.forEach(function(t){ t.pm.title=t.t1; t.pm.text=t.x1; }); }
+    }catch(e){ err=e.message; }
+    job.part(++at/(by.size+1));
+  }
+  if(Object.keys(keep).length) try{
+    await (scanQueue=scanQueue.then(function(){ return api('?action=scanOk','POST',{ set:keep }); }));
+    Object.assign(scanOk,keep); drop(function(f){ const k=scanPicks.get(pickKey(f)); return k&&k.keep; });
+  }catch(e){ err=e.message; scanQueue=Promise.resolve(); }
+  scanSaving=false; box.inert=false; box.style.opacity='';
+  if(curPoetId&&by.has(curPoetId)) await syncPoet(curPoetId,false); else renderPoets();
+  renderDashboard(); if(scanReady) renderScan();
+  if(err) job.fail(T('Hemmesi ýazylmady, galanlary saýlananlygyna dur: ')+err);
+  else if(skip) job.fail(N(skip,' goşgy arada üýtgäpdir, täzeden seret'));
+  else job.done(done?N(done,' goşgy düzedildi. Indi neşir et'):T('Sanawdan aýryldy'));
+}
+function suspSet(i,el,own){
   const f=scanSusp[i]; if(!f) return;
   const v=own===undefined?f.s.fix:own.trim(); if(!v){ el.parentNode.querySelector('input').focus(); return; }
-  const L=f.pm.text.split('\n'), s=f.s, row=el.closest('.scan-row');
-  if(L[s.line].substr(s.at,s.word.length)!==s.word) return;
-  L[s.line]=L[s.line].slice(0,s.at)+v+L[s.line].slice(s.at+s.word.length);
-  const it={ p:f.p, pm:f.pm, t0:f.pm.title, x0:f.pm.text, t1:f.pm.title, x1:L.join('\n') };
-  // Şol goşgynyň beýleki sözleri täzelenýänçä garaşýar
-  const lock=function(on){ row.parentNode.querySelectorAll('button,input').forEach(function(b){ b.disabled=on; }); };
-  lock(true);
-  try{
-    if(await sendFixes(f.p.id,[it])){ scanDone.unshift(it); toast(T('Düzedildi. «Düzedilenler» sanawynda'),'ok'); }
-    else toast(T('Goşgy arada üýtgäpdir, täzeden seret'),'err');
-    await syncPoet(f.p.id);
-  }catch(e){ toast(e.message,'err'); }
-  if(row.isConnected) lock(false);
+  scanPick(f,v===f.s.word?{ keep:1 }:{ set:v },el);
 }
-function suspKeep(i){
-  const f=scanSusp[i]; if(!f) return;
-  suspMark(suspKey(f.pm.id,f.s.word),true);
-}
-function suspMark(key,ok){
-  const send=function(on){ if(on) scanOk[key]='1'; else delete scanOk[key]; if(curTab==='scan'&&scanReady) renderScan(); };
-  send(ok);
-  if(ok) toast(T('Sanawdan aýryldy'),'ok',T('Yzyna getir'),function(){ suspMark(key,false); });
-  scanQueue=scanQueue.then(function(){ return api('?action=scanOk','POST',ok?{ set:{ [key]:'1' } }:{ remove:[key] }); }).catch(function(e){
-    send(!ok); toast(T('Ýatda saklanmady: ')+e.message,'err');
-  });
-}
+function suspKeep(i,el){ const f=scanSusp[i]; if(f) scanPick(f,{ keep:1 },el); }
 function scanItem(kind,i){ return (kind==='fix'?scanFixes:scanLook)[i]; }
 
 // «Dogry»: sanawdan derrew aýrylýar, serwere bolsa nobat bilen ýazylýar (çalt-çalt bassa-da ýitmeýär)
@@ -5496,15 +5557,7 @@ async function sendFixes(poetId,items){
   if(r.fixed) markChanged(poetId);
   return r.fixed;
 }
-async function scanFixOne(kind,i,btn){
-  const f=scanItem(kind,i); if(!f) return;
-  btn.disabled=true; btn.textContent=T('Düzedilýär…');
-  try{
-    if(await sendFixes(f.p.id,[f])){ scanDone.unshift(f); toast(T('Düzedildi. «Düzedilenler» sanawynda'),'ok'); }
-    else toast(T('Goşgy arada üýtgäpdir, täzeden seret'),'err');
-    await syncPoet(f.p.id);
-  }catch(e){ toast(e.message,'err'); btn.disabled=false; btn.textContent=T('Düzet'); }
-}
+function scanFixOne(kind,i,btn){ const f=scanItem(kind,i); if(f) scanPick(f,{ fix:1 },btn); }
 async function scanUndo(i,btn){
   const f=scanDone[i]; if(!f) return;
   btn.disabled=true;
